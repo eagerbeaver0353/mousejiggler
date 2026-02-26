@@ -109,6 +109,15 @@ public partial class MainForm : Form
         return _otherWindowsList;
     }
 
+    private void ApplyJigglingWindowState()
+    {
+        if (Handle == IntPtr.Zero) return;
+        bool jiggling = cbJiggling != null && cbJiggling.Checked;
+        bool exclude = jiggling || ExcludeFromCapture;
+        SetWindowDisplayAffinity(Handle, exclude ? WdaExcludeFromCapture : WdaNone);
+        bool topmost = jiggling && SimulateKeyboard;
+        SetWindowPos(Handle, topmost ? HwndTopmost : HwndNotopmost, 0, 0, 0, 0, SwpNomove | SwpNosize);
+    }
 
     private void HotkeyActionHideShow()
     {
@@ -162,8 +171,7 @@ public partial class MainForm : Form
 
     private void ApplyExcludeFromCapture()
     {
-        if (Handle == IntPtr.Zero) return;
-        SetWindowDisplayAffinity(Handle, ExcludeFromCapture ? WdaExcludeFromCapture : WdaNone);
+        ApplyJigglingWindowState();
     }
 
     #endregion
@@ -317,6 +325,7 @@ public partial class MainForm : Form
             StartKeyboardTimer();
         else
             keyboardTimer.Enabled = false;
+        ApplyJigglingWindowState();
         UpdateTrayMenu();
     }
 
@@ -349,6 +358,7 @@ public partial class MainForm : Form
     {
         IntPtr prevForeground = GetForegroundWindow();
         bool didSwitchToOther = false;
+        bool usedOurSink = false;
         try
         {
             string? desc = null;
@@ -366,7 +376,7 @@ public partial class MainForm : Form
             }
             if (!didSwitchToOther)
             {
-                // Send to our app so we don't type into other windows: focus our sink, send, then restore
+                usedOurSink = true;
                 SetForegroundWindow(Handle);
                 Activate();
                 if (txtKeyboardSink != null)
@@ -395,7 +405,7 @@ public partial class MainForm : Form
         }
         finally
         {
-            if (!didSwitchToOther && prevForeground != IntPtr.Zero && prevForeground != Handle)
+            if (!didSwitchToOther && usedOurSink && prevForeground != IntPtr.Zero && prevForeground != Handle)
                 SetForegroundWindow(prevForeground);
         }
         // Reschedule with jitter so interval isn't perfectly regular
@@ -410,6 +420,7 @@ public partial class MainForm : Form
             StartKeyboardTimer();
         else if (!SimulateKeyboard)
             keyboardTimer.Enabled = false;
+        ApplyJigglingWindowState();
         UpdateNotificationAreaText();
     }
 

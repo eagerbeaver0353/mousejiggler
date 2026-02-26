@@ -113,6 +113,13 @@ internal static class Helpers
 
     private static readonly string[] SafeKeyNames = { "F13", "F14", "F15", "F16" };
 
+    /// <summary>Picks one random F13–F16 key; returns (virtual key code, display name).</summary>
+    internal static (ushort vk, string name) PickRandomSafeKey()
+    {
+        int idx = Rnd.Next(SafeVirtualKeys.Length);
+        return (SafeVirtualKeys[idx], SafeKeyNames[idx]);
+    }
+
     /// <summary>
     /// Sends one key down then key up with a random hold duration to look less synthetic.
     /// Uses a random key from a safe set and optional second stroke for variation.
@@ -190,7 +197,7 @@ internal static class Helpers
     }
 
     /// <summary>Returns true with 50% probability; use to occasionally switch to another window.</summary>
-    internal static bool RollSwitchWindowChance() => Rnd.Next(100) < 50;
+    internal static bool RollSwitchWindowChance() => Rnd.Next(100) < 5;
 
     /// <summary>Returns random value in [0, max).</summary>
     internal static int Next(int max) => Rnd.Next(max);
