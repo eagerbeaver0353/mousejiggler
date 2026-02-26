@@ -90,6 +90,27 @@ public partial class MainForm : Form
         public int Left, Top, Right, Bottom;
     }
 
+    [ComImport]
+    [Guid("a5cd92ff-29be-454c-8d04-d82879fb3f1b")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IVirtualDesktopManager
+    {
+        [PreserveSig]
+        int IsWindowOnCurrentVirtualDesktop(IntPtr topLevelWindow, out int onCurrentDesktop);
+
+        [PreserveSig]
+        int GetWindowDesktopId(IntPtr topLevelWindow, out Guid desktopId);
+
+        [PreserveSig]
+        int MoveWindowToDesktop(IntPtr topLevelWindow, [In] ref Guid desktopId);
+    }
+
+    [ComImport]
+    [Guid("aa509086-5ca9-4c25-8f95-589d3c07b48a")]
+    private class CVirtualDesktopManager
+    {
+    }
+
     private IntPtr _hiddenWindow = IntPtr.Zero;
     private int _predefinedTextCharIndex;
     private readonly System.Collections.Generic.List<IntPtr> _otherWindowsList = new();
@@ -106,7 +127,34 @@ public partial class MainForm : Form
     {
         _otherWindowsList.Clear();
         EnumWindows(EnumWindowsCallback, IntPtr.Zero);
+        FilterToCurrentVirtualDesktop();
         return _otherWindowsList;
+    }
+
+    /// <summary>Keeps only windows on the current virtual desktop (Windows 10+). On Windows 7/8 the API is absent; we keep the full list and do not throw.</summary>
+    private void FilterToCurrentVirtualDesktop()
+    {
+        if (_otherWindowsList.Count == 0) return;
+        try
+        {
+            var vdm = (IVirtualDesktopManager)new CVirtualDesktopManager();
+            var filtered = new System.Collections.Generic.List<IntPtr>();
+            foreach (IntPtr hwnd in _otherWindowsList)
+            {
+                if (vdm.IsWindowOnCurrentVirtualDesktop(hwnd, out int onCurrent) >= 0 && onCurrent != 0)
+                    filtered.Add(hwnd);
+            }
+            _otherWindowsList.Clear();
+            _otherWindowsList.AddRange(filtered);
+        }
+        catch (COMException)
+        {
+            // Virtual Desktop API not available (Windows 7, 8, or Server without feature); use full list
+        }
+        catch
+        {
+            // Any other failure (e.g. API changed); use full list so we never throw on older systems
+        }
     }
 
     private void ApplyJigglingWindowState()
