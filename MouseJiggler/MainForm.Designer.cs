@@ -37,9 +37,11 @@ namespace ArkaneSystems.MouseJiggler
             panelBase = new System.Windows.Forms.Panel();
             cmdAbout = new System.Windows.Forms.Button();
             cmdTrayify = new System.Windows.Forms.Button();
-            cbSettings = new System.Windows.Forms.CheckBox();
             cbJiggling = new System.Windows.Forms.CheckBox();
             panelSettings = new System.Windows.Forms.Panel();
+            grpWindow = new System.Windows.Forms.GroupBox();
+            grpKeyboard = new System.Windows.Forms.GroupBox();
+            grpMouse = new System.Windows.Forms.GroupBox();
             lbLastKeyboard = new System.Windows.Forms.Label();
             nudKeyboardPeriod = new System.Windows.Forms.NumericUpDown();
             lbKeyboardPeriod = new System.Windows.Forms.Label();
@@ -86,8 +88,6 @@ namespace ArkaneSystems.MouseJiggler
             // 
             panelBase.Controls.Add(cmdAbout);
             panelBase.Controls.Add(cmdTrayify);
-            panelBase.Controls.Add(cbSettings);
-            panelBase.Controls.Add(cbJiggling);
             panelBase.Location = new System.Drawing.Point(9, 11);
             panelBase.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             panelBase.Name = "panelBase";
@@ -116,93 +116,175 @@ namespace ArkaneSystems.MouseJiggler
             cmdTrayify.UseVisualStyleBackColor = true;
             cmdTrayify.Click += cmdTrayify_Click;
             // 
-            // cbSettings
+            // panelSettings
             // 
-            cbSettings.Location = new System.Drawing.Point(101, 7);
-            cbSettings.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            cbSettings.Name = "cbSettings";
-            cbSettings.Size = new System.Drawing.Size(88, 25);
-            cbSettings.TabIndex = 1;
-            cbSettings.Text = "Settings...";
-            cbSettings.UseVisualStyleBackColor = true;
-            cbSettings.CheckedChanged += cbSettings_CheckedChanged;
-            // 
+            panelSettings.AutoSize = true;
+            panelSettings.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            panelSettings.Controls.Add(grpWindow);
+            panelSettings.Controls.Add(grpKeyboard);
+            panelSettings.Controls.Add(grpMouse);
+            panelSettings.Location = new System.Drawing.Point(9, 56);
+            panelSettings.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            panelSettings.Name = "panelSettings";
+            panelSettings.Size = new System.Drawing.Size(338, 309);
+            panelSettings.TabIndex = 2;
+            panelSettings.Visible = true;
+            //
+            // grpMouse
+            //
+            grpMouse.Controls.Add(cbJiggling);
+            grpMouse.Controls.Add(cbZen);
+            grpMouse.Controls.Add(tbPeriod);
+            grpMouse.Controls.Add(nudJigglePeriod);
+            grpMouse.Controls.Add(lbPeriod);
+            grpMouse.Location = new System.Drawing.Point(0, 0);
+            grpMouse.Name = "grpMouse";
+            grpMouse.Padding = new System.Windows.Forms.Padding(6, 4, 6, 4);
+            grpMouse.Size = new System.Drawing.Size(330, 100);
+            grpMouse.TabIndex = 0;
+            grpMouse.TabStop = false;
+            grpMouse.Text = "Mouse";
+            //
             // cbJiggling
-            // 
+            //
             cbJiggling.AutoSize = true;
-            cbJiggling.Location = new System.Drawing.Point(11, 7);
-            cbJiggling.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            cbJiggling.Location = new System.Drawing.Point(9, 22);
             cbJiggling.Name = "cbJiggling";
             cbJiggling.Size = new System.Drawing.Size(90, 24);
             cbJiggling.TabIndex = 0;
             cbJiggling.Text = "Jiggling?";
             cbJiggling.UseVisualStyleBackColor = true;
             cbJiggling.CheckedChanged += cbJiggling_CheckedChanged;
-            // 
-            // panelSettings
-            // 
-            panelSettings.AutoSize = true;
-            panelSettings.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            panelSettings.Controls.Add(lbLastKeyboard);
-            panelSettings.Controls.Add(nudKeyboardPeriod);
-            panelSettings.Controls.Add(lbKeyboardPeriod);
-            panelSettings.Controls.Add(tbKeyboardPeriod);
-            panelSettings.Controls.Add(cbKeyboard);
-            panelSettings.Controls.Add(nudJigglePeriod);
-            panelSettings.Controls.Add(lbPeriod);
-            panelSettings.Controls.Add(tbPeriod);
-            panelSettings.Controls.Add(cbMinimize);
-            panelSettings.Controls.Add(cbExcludeFromCapture);
-            panelSettings.Controls.Add(cbZen);
-            panelSettings.Location = new System.Drawing.Point(9, 56);
-            panelSettings.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            panelSettings.Name = "panelSettings";
-            panelSettings.Size = new System.Drawing.Size(330, 275);
-            panelSettings.TabIndex = 2;
-            panelSettings.Visible = false;
+            //
+            // cbZen
+            //
+            cbZen.AutoSize = true;
+            cbZen.Location = new System.Drawing.Point(105, 22);
+            cbZen.Name = "cbZen";
+            cbZen.Size = new System.Drawing.Size(105, 24);
+            cbZen.TabIndex = 1;
+            cbZen.Text = "Zen jiggle?";
+            cbZen.UseVisualStyleBackColor = true;
+            cbZen.CheckedChanged += cbZen_CheckedChanged;
+            //
+            // tbPeriod
+            //
+            tbPeriod.Location = new System.Drawing.Point(9, 52);
+            tbPeriod.Maximum = 10800;
+            tbPeriod.Minimum = 1;
+            tbPeriod.Name = "tbPeriod";
+            tbPeriod.Size = new System.Drawing.Size(230, 56);
+            tbPeriod.TabIndex = 2;
+            tbPeriod.TickFrequency = 2;
+            tbPeriod.Value = 1;
+            tbPeriod.ValueChanged += tbPeriod_ValueChanged;
             //
             // nudJigglePeriod
             //
-            nudJigglePeriod.Location = new System.Drawing.Point(268, 52);
+            nudJigglePeriod.Location = new System.Drawing.Point(248, 54);
             nudJigglePeriod.Maximum = 10800;
             nudJigglePeriod.Minimum = 1;
             nudJigglePeriod.Name = "nudJigglePeriod";
             nudJigglePeriod.Size = new System.Drawing.Size(60, 27);
-            nudJigglePeriod.TabIndex = 11;
+            nudJigglePeriod.TabIndex = 3;
             nudJigglePeriod.Value = 60;
             nudJigglePeriod.ValueChanged += nudJigglePeriod_ValueChanged;
             //
             // lbPeriod
             //
             lbPeriod.AutoSize = true;
-            lbPeriod.Location = new System.Drawing.Point(332, 55);
+            lbPeriod.Location = new System.Drawing.Point(312, 57);
             lbPeriod.Name = "lbPeriod";
             lbPeriod.Size = new System.Drawing.Size(18, 20);
-            lbPeriod.TabIndex = 3;
+            lbPeriod.TabIndex = 4;
             lbPeriod.Text = "s";
-            // 
-            // tbPeriod
-            // 
-            tbPeriod.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-            tbPeriod.Location = new System.Drawing.Point(5, 83);
-            tbPeriod.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            tbPeriod.Maximum = 10800;
-            tbPeriod.Minimum = 1;
-            tbPeriod.Name = "tbPeriod";
-            tbPeriod.Size = new System.Drawing.Size(256, 56);
-            tbPeriod.TabIndex = 6;
-            tbPeriod.TickFrequency = 2;
-            tbPeriod.Value = 1;
-            tbPeriod.ValueChanged += tbPeriod_ValueChanged;
-            // 
+            //
+            // grpKeyboard
+            //
+            grpKeyboard.Controls.Add(cbKeyboard);
+            grpKeyboard.Controls.Add(tbKeyboardPeriod);
+            grpKeyboard.Controls.Add(nudKeyboardPeriod);
+            grpKeyboard.Controls.Add(lbKeyboardPeriod);
+            grpKeyboard.Controls.Add(lbLastKeyboard);
+            grpKeyboard.Location = new System.Drawing.Point(0, 106);
+            grpKeyboard.Name = "grpKeyboard";
+            grpKeyboard.Padding = new System.Windows.Forms.Padding(6, 4, 6, 4);
+            grpKeyboard.Size = new System.Drawing.Size(330, 118);
+            grpKeyboard.TabIndex = 1;
+            grpKeyboard.TabStop = false;
+            grpKeyboard.Text = "Keyboard";
+            //
+            // cbKeyboard
+            //
+            cbKeyboard.AutoSize = true;
+            cbKeyboard.Location = new System.Drawing.Point(9, 22);
+            cbKeyboard.Name = "cbKeyboard";
+            cbKeyboard.Size = new System.Drawing.Size(175, 24);
+            cbKeyboard.TabIndex = 0;
+            cbKeyboard.Text = "Simulate keyboard?";
+            cbKeyboard.UseVisualStyleBackColor = true;
+            cbKeyboard.CheckedChanged += cbKeyboard_CheckedChanged;
+            //
+            // tbKeyboardPeriod
+            //
+            tbKeyboardPeriod.Location = new System.Drawing.Point(9, 52);
+            tbKeyboardPeriod.Maximum = 300;
+            tbKeyboardPeriod.Minimum = 15;
+            tbKeyboardPeriod.Name = "tbKeyboardPeriod";
+            tbKeyboardPeriod.Size = new System.Drawing.Size(230, 56);
+            tbKeyboardPeriod.TabIndex = 1;
+            tbKeyboardPeriod.TickFrequency = 15;
+            tbKeyboardPeriod.Value = 45;
+            tbKeyboardPeriod.ValueChanged += tbKeyboardPeriod_ValueChanged;
+            //
+            // nudKeyboardPeriod
+            //
+            nudKeyboardPeriod.Location = new System.Drawing.Point(248, 54);
+            nudKeyboardPeriod.Maximum = 300;
+            nudKeyboardPeriod.Minimum = 15;
+            nudKeyboardPeriod.Name = "nudKeyboardPeriod";
+            nudKeyboardPeriod.Size = new System.Drawing.Size(60, 27);
+            nudKeyboardPeriod.TabIndex = 2;
+            nudKeyboardPeriod.Value = 45;
+            nudKeyboardPeriod.ValueChanged += nudKeyboardPeriod_ValueChanged;
+            //
+            // lbKeyboardPeriod
+            //
+            lbKeyboardPeriod.AutoSize = true;
+            lbKeyboardPeriod.Location = new System.Drawing.Point(312, 57);
+            lbKeyboardPeriod.Name = "lbKeyboardPeriod";
+            lbKeyboardPeriod.Size = new System.Drawing.Size(18, 20);
+            lbKeyboardPeriod.TabIndex = 3;
+            lbKeyboardPeriod.Text = "s";
+            //
+            // lbLastKeyboard
+            //
+            lbLastKeyboard.AutoSize = true;
+            lbLastKeyboard.Location = new System.Drawing.Point(9, 88);
+            lbLastKeyboard.Name = "lbLastKeyboard";
+            lbLastKeyboard.Size = new System.Drawing.Size(85, 20);
+            lbLastKeyboard.TabIndex = 4;
+            lbLastKeyboard.Text = "Last key: --";
+            //
+            // grpWindow
+            //
+            grpWindow.Controls.Add(cbMinimize);
+            grpWindow.Controls.Add(cbExcludeFromCapture);
+            grpWindow.Location = new System.Drawing.Point(0, 230);
+            grpWindow.Name = "grpWindow";
+            grpWindow.Padding = new System.Windows.Forms.Padding(6, 4, 6, 4);
+            grpWindow.Size = new System.Drawing.Size(330, 73);
+            grpWindow.TabIndex = 2;
+            grpWindow.TabStop = false;
+            grpWindow.Text = "Window";
+            //
             // cbMinimize
-            // 
+            //
             cbMinimize.AutoSize = true;
-            cbMinimize.Location = new System.Drawing.Point(11, 49);
-            cbMinimize.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            cbMinimize.Location = new System.Drawing.Point(9, 22);
             cbMinimize.Name = "cbMinimize";
             cbMinimize.Size = new System.Drawing.Size(153, 24);
-            cbMinimize.TabIndex = 5;
+            cbMinimize.TabIndex = 0;
             cbMinimize.Text = "Minimize on start?";
             cbMinimize.UseVisualStyleBackColor = true;
             cbMinimize.CheckedChanged += cbMinimize_CheckedChanged;
@@ -210,78 +292,13 @@ namespace ArkaneSystems.MouseJiggler
             // cbExcludeFromCapture
             //
             cbExcludeFromCapture.AutoSize = true;
-            cbExcludeFromCapture.Location = new System.Drawing.Point(11, 73);
+            cbExcludeFromCapture.Location = new System.Drawing.Point(9, 46);
             cbExcludeFromCapture.Name = "cbExcludeFromCapture";
             cbExcludeFromCapture.Size = new System.Drawing.Size(260, 24);
-            cbExcludeFromCapture.TabIndex = 13;
+            cbExcludeFromCapture.TabIndex = 1;
             cbExcludeFromCapture.Text = "Hide from screen capture / share?";
             cbExcludeFromCapture.UseVisualStyleBackColor = true;
             cbExcludeFromCapture.CheckedChanged += cbExcludeFromCapture_CheckedChanged;
-            //
-            // cbZen
-            // 
-            cbZen.AutoSize = true;
-            cbZen.Location = new System.Drawing.Point(11, 15);
-            cbZen.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            cbZen.Name = "cbZen";
-            cbZen.Size = new System.Drawing.Size(105, 24);
-            cbZen.TabIndex = 4;
-            cbZen.Text = "Zen jiggle?";
-            cbZen.UseVisualStyleBackColor = true;
-            cbZen.CheckedChanged += cbZen_CheckedChanged;
-            //
-            // cbKeyboard
-            //
-            cbKeyboard.AutoSize = true;
-            cbKeyboard.Location = new System.Drawing.Point(11, 125);
-            cbKeyboard.Name = "cbKeyboard";
-            cbKeyboard.Size = new System.Drawing.Size(175, 24);
-            cbKeyboard.TabIndex = 7;
-            cbKeyboard.Text = "Simulate keyboard?";
-            cbKeyboard.UseVisualStyleBackColor = true;
-            cbKeyboard.CheckedChanged += cbKeyboard_CheckedChanged;
-            //
-            // tbKeyboardPeriod
-            //
-            tbKeyboardPeriod.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-            tbKeyboardPeriod.Location = new System.Drawing.Point(5, 185);
-            tbKeyboardPeriod.Maximum = 300;
-            tbKeyboardPeriod.Minimum = 15;
-            tbKeyboardPeriod.Name = "tbKeyboardPeriod";
-            tbKeyboardPeriod.Size = new System.Drawing.Size(256, 56);
-            tbKeyboardPeriod.TabIndex = 8;
-            tbKeyboardPeriod.TickFrequency = 15;
-            tbKeyboardPeriod.Value = 45;
-            tbKeyboardPeriod.ValueChanged += tbKeyboardPeriod_ValueChanged;
-            //
-            // nudKeyboardPeriod
-            //
-            nudKeyboardPeriod.Location = new System.Drawing.Point(268, 157);
-            nudKeyboardPeriod.Maximum = 300;
-            nudKeyboardPeriod.Minimum = 15;
-            nudKeyboardPeriod.Name = "nudKeyboardPeriod";
-            nudKeyboardPeriod.Size = new System.Drawing.Size(60, 27);
-            nudKeyboardPeriod.TabIndex = 12;
-            nudKeyboardPeriod.Value = 45;
-            nudKeyboardPeriod.ValueChanged += nudKeyboardPeriod_ValueChanged;
-            //
-            // lbKeyboardPeriod
-            //
-            lbKeyboardPeriod.AutoSize = true;
-            lbKeyboardPeriod.Location = new System.Drawing.Point(332, 160);
-            lbKeyboardPeriod.Name = "lbKeyboardPeriod";
-            lbKeyboardPeriod.Size = new System.Drawing.Size(18, 20);
-            lbKeyboardPeriod.TabIndex = 9;
-            lbKeyboardPeriod.Text = "s";
-            //
-            // lbLastKeyboard
-            //
-            lbLastKeyboard.AutoSize = true;
-            lbLastKeyboard.Location = new System.Drawing.Point(11, 248);
-            lbLastKeyboard.Name = "lbLastKeyboard";
-            lbLastKeyboard.Size = new System.Drawing.Size(85, 20);
-            lbLastKeyboard.TabIndex = 10;
-            lbLastKeyboard.Text = "Last key: --";
             //
             // keyboardTimer
             //
@@ -313,7 +330,7 @@ namespace ArkaneSystems.MouseJiggler
             Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             MaximizeBox = false;
-            MinimizeBox = false;
+            MinimizeBox = true;
             Name = "MainForm";
             Text = "Mouse Jiggler";
             Load += MainForm_Load;
@@ -342,7 +359,6 @@ namespace ArkaneSystems.MouseJiggler
         private System.Windows.Forms.CheckBox cbExcludeFromCapture;
         private System.Windows.Forms.CheckBox cbZen;
         private System.Windows.Forms.Panel panelBase;
-        private System.Windows.Forms.CheckBox cbSettings;
         private System.Windows.Forms.CheckBox cbJiggling;
         private System.Windows.Forms.NumericUpDown nudJigglePeriod;
         private System.Windows.Forms.Label lbPeriod;
@@ -356,6 +372,9 @@ namespace ArkaneSystems.MouseJiggler
         private System.Windows.Forms.NumericUpDown nudKeyboardPeriod;
         private System.Windows.Forms.Label lbKeyboardPeriod;
         private System.Windows.Forms.Label lbLastKeyboard;
+        private System.Windows.Forms.GroupBox grpMouse;
+        private System.Windows.Forms.GroupBox grpKeyboard;
+        private System.Windows.Forms.GroupBox grpWindow;
     }
 }
 

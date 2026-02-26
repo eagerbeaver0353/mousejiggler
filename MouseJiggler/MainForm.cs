@@ -146,11 +146,6 @@ public partial class MainForm : Form
 
     #region Property synchronization
 
-    private void cbSettings_CheckedChanged(object sender, EventArgs e)
-    {
-        panelSettings.Visible = cbSettings.Checked;
-    }
-
     private void cbMinimize_CheckedChanged(object sender, EventArgs e)
     {
         MinimizeOnStartup = cbMinimize.Checked;
