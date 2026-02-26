@@ -94,5 +94,80 @@ namespace ArkaneSystems.MouseJiggler.Properties {
                 this["ExcludeFromCapture"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool HotkeyHideEnabled { get { return ((bool)(this["HotkeyHideEnabled"])); } set { this["HotkeyHideEnabled"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("6")]
+        public int HotkeyHideModifiers { get { return ((int)(this["HotkeyHideModifiers"])); } set { this["HotkeyHideModifiers"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("72")]
+        public int HotkeyHideKey { get { return ((int)(this["HotkeyHideKey"])); } set { this["HotkeyHideKey"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool HotkeyTopmostEnabled { get { return ((bool)(this["HotkeyTopmostEnabled"])); } set { this["HotkeyTopmostEnabled"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("6")]
+        public int HotkeyTopmostModifiers { get { return ((int)(this["HotkeyTopmostModifiers"])); } set { this["HotkeyTopmostModifiers"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("79")]
+        public int HotkeyTopmostKey { get { return ((int)(this["HotkeyTopmostKey"])); } set { this["HotkeyTopmostKey"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool HotkeyResizeBiggerEnabled { get { return ((bool)(this["HotkeyResizeBiggerEnabled"])); } set { this["HotkeyResizeBiggerEnabled"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("6")]
+        public int HotkeyResizeBiggerModifiers { get { return ((int)(this["HotkeyResizeBiggerModifiers"])); } set { this["HotkeyResizeBiggerModifiers"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("66")]
+        public int HotkeyResizeBiggerKey { get { return ((int)(this["HotkeyResizeBiggerKey"])); } set { this["HotkeyResizeBiggerKey"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool HotkeyResizeSmallerEnabled { get { return ((bool)(this["HotkeyResizeSmallerEnabled"])); } set { this["HotkeyResizeSmallerEnabled"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("6")]
+        public int HotkeyResizeSmallerModifiers { get { return ((int)(this["HotkeyResizeSmallerModifiers"])); } set { this["HotkeyResizeSmallerModifiers"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("83")]
+        public int HotkeyResizeSmallerKey { get { return ((int)(this["HotkeyResizeSmallerKey"])); } set { this["HotkeyResizeSmallerKey"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool TrayHotkeyEnabled { get { return ((bool)(this["TrayHotkeyEnabled"])); } set { this["TrayHotkeyEnabled"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("6")]
+        public int TrayHotkeyModifiers { get { return ((int)(this["TrayHotkeyModifiers"])); } set { this["TrayHotkeyModifiers"] = value; } }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("84")]
+        public int TrayHotkeyKey { get { return ((int)(this["TrayHotkeyKey"])); } set { this["TrayHotkeyKey"] = value; } }
     }
 }

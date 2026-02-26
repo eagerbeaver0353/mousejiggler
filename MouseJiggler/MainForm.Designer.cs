@@ -39,6 +39,27 @@ namespace ArkaneSystems.MouseJiggler
             cmdTrayify = new System.Windows.Forms.Button();
             cbJiggling = new System.Windows.Forms.CheckBox();
             panelSettings = new System.Windows.Forms.Panel();
+            grpHotkeys = new System.Windows.Forms.GroupBox();
+            cbTrayHotkeyEnabled = new System.Windows.Forms.CheckBox();
+            lbHotkeyTrayDesc = new System.Windows.Forms.Label();
+            cbHotkeyHideEnabled = new System.Windows.Forms.CheckBox();
+            cbHotkeyTopmostEnabled = new System.Windows.Forms.CheckBox();
+            cbHotkeyResizeBiggerEnabled = new System.Windows.Forms.CheckBox();
+            cbHotkeyResizeSmallerEnabled = new System.Windows.Forms.CheckBox();
+            lbHotkeyTray = new System.Windows.Forms.Label();
+            btnSetHotkeyTray = new System.Windows.Forms.Button();
+            lbHotkeyHideDesc = new System.Windows.Forms.Label();
+            lbHotkeyHide = new System.Windows.Forms.Label();
+            btnSetHotkeyHide = new System.Windows.Forms.Button();
+            lbHotkeyTopmostDesc = new System.Windows.Forms.Label();
+            lbHotkeyTopmost = new System.Windows.Forms.Label();
+            btnSetHotkeyTopmost = new System.Windows.Forms.Button();
+            lbHotkeyResizeBiggerDesc = new System.Windows.Forms.Label();
+            lbHotkeyResizeBigger = new System.Windows.Forms.Label();
+            btnSetHotkeyResizeBigger = new System.Windows.Forms.Button();
+            lbHotkeyResizeSmallerDesc = new System.Windows.Forms.Label();
+            lbHotkeyResizeSmaller = new System.Windows.Forms.Label();
+            btnSetHotkeyResizeSmaller = new System.Windows.Forms.Button();
             grpWindow = new System.Windows.Forms.GroupBox();
             grpKeyboard = new System.Windows.Forms.GroupBox();
             grpMouse = new System.Windows.Forms.GroupBox();
@@ -81,7 +102,7 @@ namespace ArkaneSystems.MouseJiggler
             flpLayout.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             flpLayout.Name = "flpLayout";
             flpLayout.Padding = new System.Windows.Forms.Padding(6, 7, 6, 7);
-            flpLayout.Size = new System.Drawing.Size(347, 213);
+            flpLayout.Size = new System.Drawing.Size(417, 213);
             flpLayout.TabIndex = 2;
             // 
             // panelBase
@@ -91,7 +112,7 @@ namespace ArkaneSystems.MouseJiggler
             panelBase.Location = new System.Drawing.Point(9, 11);
             panelBase.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             panelBase.Name = "panelBase";
-            panelBase.Size = new System.Drawing.Size(330, 37);
+            panelBase.Size = new System.Drawing.Size(400, 37);
             panelBase.TabIndex = 3;
             // 
             // cmdAbout
@@ -120,13 +141,14 @@ namespace ArkaneSystems.MouseJiggler
             // 
             panelSettings.AutoSize = true;
             panelSettings.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            panelSettings.Controls.Add(grpHotkeys);
             panelSettings.Controls.Add(grpWindow);
             panelSettings.Controls.Add(grpKeyboard);
             panelSettings.Controls.Add(grpMouse);
             panelSettings.Location = new System.Drawing.Point(9, 56);
             panelSettings.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             panelSettings.Name = "panelSettings";
-            panelSettings.Size = new System.Drawing.Size(338, 309);
+            panelSettings.Size = new System.Drawing.Size(408, 445);
             panelSettings.TabIndex = 2;
             panelSettings.Visible = true;
             //
@@ -140,7 +162,7 @@ namespace ArkaneSystems.MouseJiggler
             grpMouse.Location = new System.Drawing.Point(0, 0);
             grpMouse.Name = "grpMouse";
             grpMouse.Padding = new System.Windows.Forms.Padding(6, 4, 6, 4);
-            grpMouse.Size = new System.Drawing.Size(330, 100);
+            grpMouse.Size = new System.Drawing.Size(400, 100);
             grpMouse.TabIndex = 0;
             grpMouse.TabStop = false;
             grpMouse.Text = "Mouse";
@@ -173,7 +195,7 @@ namespace ArkaneSystems.MouseJiggler
             tbPeriod.Maximum = 10800;
             tbPeriod.Minimum = 1;
             tbPeriod.Name = "tbPeriod";
-            tbPeriod.Size = new System.Drawing.Size(230, 56);
+            tbPeriod.Size = new System.Drawing.Size(300, 56);
             tbPeriod.TabIndex = 2;
             tbPeriod.TickFrequency = 2;
             tbPeriod.Value = 1;
@@ -181,7 +203,7 @@ namespace ArkaneSystems.MouseJiggler
             //
             // nudJigglePeriod
             //
-            nudJigglePeriod.Location = new System.Drawing.Point(248, 54);
+            nudJigglePeriod.Location = new System.Drawing.Point(318, 54);
             nudJigglePeriod.Maximum = 10800;
             nudJigglePeriod.Minimum = 1;
             nudJigglePeriod.Name = "nudJigglePeriod";
@@ -193,7 +215,7 @@ namespace ArkaneSystems.MouseJiggler
             // lbPeriod
             //
             lbPeriod.AutoSize = true;
-            lbPeriod.Location = new System.Drawing.Point(312, 57);
+            lbPeriod.Location = new System.Drawing.Point(382, 57);
             lbPeriod.Name = "lbPeriod";
             lbPeriod.Size = new System.Drawing.Size(18, 20);
             lbPeriod.TabIndex = 4;
@@ -209,7 +231,7 @@ namespace ArkaneSystems.MouseJiggler
             grpKeyboard.Location = new System.Drawing.Point(0, 106);
             grpKeyboard.Name = "grpKeyboard";
             grpKeyboard.Padding = new System.Windows.Forms.Padding(6, 4, 6, 4);
-            grpKeyboard.Size = new System.Drawing.Size(330, 118);
+            grpKeyboard.Size = new System.Drawing.Size(400, 118);
             grpKeyboard.TabIndex = 1;
             grpKeyboard.TabStop = false;
             grpKeyboard.Text = "Keyboard";
@@ -231,7 +253,7 @@ namespace ArkaneSystems.MouseJiggler
             tbKeyboardPeriod.Maximum = 300;
             tbKeyboardPeriod.Minimum = 15;
             tbKeyboardPeriod.Name = "tbKeyboardPeriod";
-            tbKeyboardPeriod.Size = new System.Drawing.Size(230, 56);
+            tbKeyboardPeriod.Size = new System.Drawing.Size(300, 56);
             tbKeyboardPeriod.TabIndex = 1;
             tbKeyboardPeriod.TickFrequency = 15;
             tbKeyboardPeriod.Value = 45;
@@ -239,7 +261,7 @@ namespace ArkaneSystems.MouseJiggler
             //
             // nudKeyboardPeriod
             //
-            nudKeyboardPeriod.Location = new System.Drawing.Point(248, 54);
+            nudKeyboardPeriod.Location = new System.Drawing.Point(318, 54);
             nudKeyboardPeriod.Maximum = 300;
             nudKeyboardPeriod.Minimum = 15;
             nudKeyboardPeriod.Name = "nudKeyboardPeriod";
@@ -251,7 +273,7 @@ namespace ArkaneSystems.MouseJiggler
             // lbKeyboardPeriod
             //
             lbKeyboardPeriod.AutoSize = true;
-            lbKeyboardPeriod.Location = new System.Drawing.Point(312, 57);
+            lbKeyboardPeriod.Location = new System.Drawing.Point(382, 57);
             lbKeyboardPeriod.Name = "lbKeyboardPeriod";
             lbKeyboardPeriod.Size = new System.Drawing.Size(18, 20);
             lbKeyboardPeriod.TabIndex = 3;
@@ -273,10 +295,235 @@ namespace ArkaneSystems.MouseJiggler
             grpWindow.Location = new System.Drawing.Point(0, 230);
             grpWindow.Name = "grpWindow";
             grpWindow.Padding = new System.Windows.Forms.Padding(6, 4, 6, 4);
-            grpWindow.Size = new System.Drawing.Size(330, 73);
+            grpWindow.Size = new System.Drawing.Size(400, 73);
             grpWindow.TabIndex = 2;
             grpWindow.TabStop = false;
             grpWindow.Text = "Window";
+            //
+            // grpHotkeys
+            //
+            grpHotkeys.Controls.Add(cbTrayHotkeyEnabled);
+            grpHotkeys.Controls.Add(lbHotkeyTrayDesc);
+            grpHotkeys.Controls.Add(lbHotkeyTray);
+            grpHotkeys.Controls.Add(btnSetHotkeyTray);
+            grpHotkeys.Controls.Add(cbHotkeyHideEnabled);
+            grpHotkeys.Controls.Add(lbHotkeyHideDesc);
+            grpHotkeys.Controls.Add(lbHotkeyHide);
+            grpHotkeys.Controls.Add(btnSetHotkeyHide);
+            grpHotkeys.Controls.Add(cbHotkeyTopmostEnabled);
+            grpHotkeys.Controls.Add(lbHotkeyTopmostDesc);
+            grpHotkeys.Controls.Add(lbHotkeyTopmost);
+            grpHotkeys.Controls.Add(btnSetHotkeyTopmost);
+            grpHotkeys.Controls.Add(cbHotkeyResizeBiggerEnabled);
+            grpHotkeys.Controls.Add(lbHotkeyResizeBiggerDesc);
+            grpHotkeys.Controls.Add(lbHotkeyResizeBigger);
+            grpHotkeys.Controls.Add(btnSetHotkeyResizeBigger);
+            grpHotkeys.Controls.Add(cbHotkeyResizeSmallerEnabled);
+            grpHotkeys.Controls.Add(lbHotkeyResizeSmallerDesc);
+            grpHotkeys.Controls.Add(lbHotkeyResizeSmaller);
+            grpHotkeys.Controls.Add(btnSetHotkeyResizeSmaller);
+            grpHotkeys.Location = new System.Drawing.Point(0, 309);
+            grpHotkeys.Name = "grpHotkeys";
+            grpHotkeys.Padding = new System.Windows.Forms.Padding(6, 4, 6, 4);
+            grpHotkeys.Size = new System.Drawing.Size(400, 160);
+            grpHotkeys.TabIndex = 3;
+            grpHotkeys.TabStop = false;
+            grpHotkeys.Text = "Hotkeys";
+            //
+            // cbTrayHotkeyEnabled
+            //
+            cbTrayHotkeyEnabled.AutoSize = true;
+            cbTrayHotkeyEnabled.Location = new System.Drawing.Point(9, 22);
+            cbTrayHotkeyEnabled.Name = "cbTrayHotkeyEnabled";
+            cbTrayHotkeyEnabled.Size = new System.Drawing.Size(55, 24);
+            cbTrayHotkeyEnabled.TabIndex = 0;
+            cbTrayHotkeyEnabled.Text = "Use";
+            cbTrayHotkeyEnabled.UseVisualStyleBackColor = true;
+            cbTrayHotkeyEnabled.CheckedChanged += CbTrayHotkeyEnabled_CheckedChanged;
+            //
+            // lbHotkeyTrayDesc
+            //
+            lbHotkeyTrayDesc.AutoSize = true;
+            lbHotkeyTrayDesc.Location = new System.Drawing.Point(68, 23);
+            lbHotkeyTrayDesc.Name = "lbHotkeyTrayDesc";
+            lbHotkeyTrayDesc.Size = new System.Drawing.Size(115, 20);
+            lbHotkeyTrayDesc.TabIndex = 1;
+            lbHotkeyTrayDesc.Text = "Minimize to tray:";
+            //
+            // lbHotkeyTray
+            //
+            lbHotkeyTray.AutoSize = true;
+            lbHotkeyTray.Location = new System.Drawing.Point(185, 23);
+            lbHotkeyTray.Name = "lbHotkeyTray";
+            lbHotkeyTray.Size = new System.Drawing.Size(100, 20);
+            lbHotkeyTray.TabIndex = 2;
+            lbHotkeyTray.Text = "Ctrl+Shift+T";
+            //
+            // btnSetHotkeyTray
+            //
+            btnSetHotkeyTray.Location = new System.Drawing.Point(318, 18);
+            btnSetHotkeyTray.Name = "btnSetHotkeyTray";
+            btnSetHotkeyTray.Size = new System.Drawing.Size(70, 28);
+            btnSetHotkeyTray.TabIndex = 3;
+            btnSetHotkeyTray.Text = "Set";
+            btnSetHotkeyTray.UseVisualStyleBackColor = true;
+            btnSetHotkeyTray.Click += BtnSetHotkeyTray_Click;
+            //
+            // cbHotkeyHideEnabled
+            //
+            cbHotkeyHideEnabled.AutoSize = true;
+            cbHotkeyHideEnabled.Location = new System.Drawing.Point(9, 50);
+            cbHotkeyHideEnabled.Name = "cbHotkeyHideEnabled";
+            cbHotkeyHideEnabled.Size = new System.Drawing.Size(55, 24);
+            cbHotkeyHideEnabled.TabIndex = 4;
+            cbHotkeyHideEnabled.Text = "Use";
+            cbHotkeyHideEnabled.UseVisualStyleBackColor = true;
+            cbHotkeyHideEnabled.CheckedChanged += CbHotkeyHideEnabled_CheckedChanged;
+            //
+            // lbHotkeyHideDesc
+            //
+            lbHotkeyHideDesc.AutoSize = true;
+            lbHotkeyHideDesc.Location = new System.Drawing.Point(68, 51);
+            lbHotkeyHideDesc.Name = "lbHotkeyHideDesc";
+            lbHotkeyHideDesc.Size = new System.Drawing.Size(95, 20);
+            lbHotkeyHideDesc.TabIndex = 5;
+            lbHotkeyHideDesc.Text = "Hide window:";
+            //
+            // lbHotkeyHide
+            //
+            lbHotkeyHide.AutoSize = true;
+            lbHotkeyHide.Location = new System.Drawing.Point(185, 51);
+            lbHotkeyHide.Name = "lbHotkeyHide";
+            lbHotkeyHide.Size = new System.Drawing.Size(100, 20);
+            lbHotkeyHide.TabIndex = 5;
+            lbHotkeyHide.Text = "Ctrl+Shift+H";
+            //
+            // btnSetHotkeyHide
+            //
+            btnSetHotkeyHide.Location = new System.Drawing.Point(318, 46);
+            btnSetHotkeyHide.Name = "btnSetHotkeyHide";
+            btnSetHotkeyHide.Size = new System.Drawing.Size(70, 28);
+            btnSetHotkeyHide.TabIndex = 2;
+            btnSetHotkeyHide.Text = "Set";
+            btnSetHotkeyHide.UseVisualStyleBackColor = true;
+            btnSetHotkeyHide.Click += BtnSetHotkeyHide_Click;
+            //
+            // cbHotkeyTopmostEnabled
+            //
+            cbHotkeyTopmostEnabled.AutoSize = true;
+            cbHotkeyTopmostEnabled.Location = new System.Drawing.Point(9, 78);
+            cbHotkeyTopmostEnabled.Name = "cbHotkeyTopmostEnabled";
+            cbHotkeyTopmostEnabled.Size = new System.Drawing.Size(55, 24);
+            cbHotkeyTopmostEnabled.TabIndex = 6;
+            cbHotkeyTopmostEnabled.Text = "Use";
+            cbHotkeyTopmostEnabled.UseVisualStyleBackColor = true;
+            cbHotkeyTopmostEnabled.CheckedChanged += CbHotkeyTopmostEnabled_CheckedChanged;
+            //
+            // lbHotkeyTopmostDesc
+            //
+            lbHotkeyTopmostDesc.AutoSize = true;
+            lbHotkeyTopmostDesc.Location = new System.Drawing.Point(68, 79);
+            lbHotkeyTopmostDesc.Name = "lbHotkeyTopmostDesc";
+            lbHotkeyTopmostDesc.Size = new System.Drawing.Size(98, 20);
+            lbHotkeyTopmostDesc.TabIndex = 7;
+            lbHotkeyTopmostDesc.Text = "Always top:";
+            //
+            // lbHotkeyTopmost
+            //
+            lbHotkeyTopmost.AutoSize = true;
+            lbHotkeyTopmost.Location = new System.Drawing.Point(185, 79);
+            lbHotkeyTopmost.Name = "lbHotkeyTopmost";
+            lbHotkeyTopmost.Size = new System.Drawing.Size(100, 20);
+            lbHotkeyTopmost.TabIndex = 4;
+            lbHotkeyTopmost.Text = "Ctrl+Shift+O";
+            //
+            // btnSetHotkeyTopmost
+            //
+            btnSetHotkeyTopmost.Location = new System.Drawing.Point(318, 74);
+            btnSetHotkeyTopmost.Name = "btnSetHotkeyTopmost";
+            btnSetHotkeyTopmost.Size = new System.Drawing.Size(70, 28);
+            btnSetHotkeyTopmost.TabIndex = 5;
+            btnSetHotkeyTopmost.Text = "Set";
+            btnSetHotkeyTopmost.UseVisualStyleBackColor = true;
+            btnSetHotkeyTopmost.Click += BtnSetHotkeyTopmost_Click;
+            //
+            // cbHotkeyResizeBiggerEnabled
+            //
+            cbHotkeyResizeBiggerEnabled.AutoSize = true;
+            cbHotkeyResizeBiggerEnabled.Location = new System.Drawing.Point(9, 106);
+            cbHotkeyResizeBiggerEnabled.Name = "cbHotkeyResizeBiggerEnabled";
+            cbHotkeyResizeBiggerEnabled.Size = new System.Drawing.Size(55, 24);
+            cbHotkeyResizeBiggerEnabled.TabIndex = 8;
+            cbHotkeyResizeBiggerEnabled.Text = "Use";
+            cbHotkeyResizeBiggerEnabled.UseVisualStyleBackColor = true;
+            cbHotkeyResizeBiggerEnabled.CheckedChanged += CbHotkeyResizeBiggerEnabled_CheckedChanged;
+            //
+            // lbHotkeyResizeBiggerDesc
+            //
+            lbHotkeyResizeBiggerDesc.AutoSize = true;
+            lbHotkeyResizeBiggerDesc.Location = new System.Drawing.Point(68, 107);
+            lbHotkeyResizeBiggerDesc.Name = "lbHotkeyResizeBiggerDesc";
+            lbHotkeyResizeBiggerDesc.Size = new System.Drawing.Size(95, 20);
+            lbHotkeyResizeBiggerDesc.TabIndex = 9;
+            lbHotkeyResizeBiggerDesc.Text = "Resize bigger:";
+            //
+            // lbHotkeyResizeBigger
+            //
+            lbHotkeyResizeBigger.AutoSize = true;
+            lbHotkeyResizeBigger.Location = new System.Drawing.Point(185, 107);
+            lbHotkeyResizeBigger.Name = "lbHotkeyResizeBigger";
+            lbHotkeyResizeBigger.Size = new System.Drawing.Size(98, 20);
+            lbHotkeyResizeBigger.TabIndex = 7;
+            lbHotkeyResizeBigger.Text = "Ctrl+Shift+B";
+            //
+            // btnSetHotkeyResizeBigger
+            //
+            btnSetHotkeyResizeBigger.Location = new System.Drawing.Point(318, 102);
+            btnSetHotkeyResizeBigger.Name = "btnSetHotkeyResizeBigger";
+            btnSetHotkeyResizeBigger.Size = new System.Drawing.Size(70, 28);
+            btnSetHotkeyResizeBigger.TabIndex = 8;
+            btnSetHotkeyResizeBigger.Text = "Set";
+            btnSetHotkeyResizeBigger.UseVisualStyleBackColor = true;
+            btnSetHotkeyResizeBigger.Click += BtnSetHotkeyResizeBigger_Click;
+            //
+            // cbHotkeyResizeSmallerEnabled
+            //
+            cbHotkeyResizeSmallerEnabled.AutoSize = true;
+            cbHotkeyResizeSmallerEnabled.Location = new System.Drawing.Point(9, 134);
+            cbHotkeyResizeSmallerEnabled.Name = "cbHotkeyResizeSmallerEnabled";
+            cbHotkeyResizeSmallerEnabled.Size = new System.Drawing.Size(55, 24);
+            cbHotkeyResizeSmallerEnabled.TabIndex = 10;
+            cbHotkeyResizeSmallerEnabled.Text = "Use";
+            cbHotkeyResizeSmallerEnabled.UseVisualStyleBackColor = true;
+            cbHotkeyResizeSmallerEnabled.CheckedChanged += CbHotkeyResizeSmallerEnabled_CheckedChanged;
+            //
+            // lbHotkeyResizeSmallerDesc
+            //
+            lbHotkeyResizeSmallerDesc.AutoSize = true;
+            lbHotkeyResizeSmallerDesc.Location = new System.Drawing.Point(68, 135);
+            lbHotkeyResizeSmallerDesc.Name = "lbHotkeyResizeSmallerDesc";
+            lbHotkeyResizeSmallerDesc.Size = new System.Drawing.Size(102, 20);
+            lbHotkeyResizeSmallerDesc.TabIndex = 11;
+            lbHotkeyResizeSmallerDesc.Text = "Resize smaller:";
+            //
+            // lbHotkeyResizeSmaller
+            //
+            lbHotkeyResizeSmaller.AutoSize = true;
+            lbHotkeyResizeSmaller.Location = new System.Drawing.Point(185, 135);
+            lbHotkeyResizeSmaller.Name = "lbHotkeyResizeSmaller";
+            lbHotkeyResizeSmaller.Size = new System.Drawing.Size(98, 20);
+            lbHotkeyResizeSmaller.TabIndex = 10;
+            lbHotkeyResizeSmaller.Text = "Ctrl+Shift+S";
+            //
+            // btnSetHotkeyResizeSmaller
+            //
+            btnSetHotkeyResizeSmaller.Location = new System.Drawing.Point(318, 130);
+            btnSetHotkeyResizeSmaller.Name = "btnSetHotkeyResizeSmaller";
+            btnSetHotkeyResizeSmaller.Size = new System.Drawing.Size(70, 28);
+            btnSetHotkeyResizeSmaller.TabIndex = 11;
+            btnSetHotkeyResizeSmaller.Text = "Set";
+            btnSetHotkeyResizeSmaller.UseVisualStyleBackColor = true;
+            btnSetHotkeyResizeSmaller.Click += BtnSetHotkeyResizeSmaller_Click;
             //
             // cbMinimize
             //
@@ -324,7 +571,7 @@ namespace ArkaneSystems.MouseJiggler
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             AutoSize = true;
             AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            ClientSize = new System.Drawing.Size(347, 213);
+            ClientSize = new System.Drawing.Size(417, 213);
             Controls.Add(flpLayout);
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
@@ -375,6 +622,27 @@ namespace ArkaneSystems.MouseJiggler
         private System.Windows.Forms.GroupBox grpMouse;
         private System.Windows.Forms.GroupBox grpKeyboard;
         private System.Windows.Forms.GroupBox grpWindow;
+        private System.Windows.Forms.GroupBox grpHotkeys;
+        private System.Windows.Forms.CheckBox cbTrayHotkeyEnabled;
+        private System.Windows.Forms.Label lbHotkeyTrayDesc;
+        private System.Windows.Forms.Label lbHotkeyTray;
+        private System.Windows.Forms.Button btnSetHotkeyTray;
+        private System.Windows.Forms.CheckBox cbHotkeyHideEnabled;
+        private System.Windows.Forms.Label lbHotkeyHideDesc;
+        private System.Windows.Forms.Label lbHotkeyHide;
+        private System.Windows.Forms.Button btnSetHotkeyHide;
+        private System.Windows.Forms.CheckBox cbHotkeyTopmostEnabled;
+        private System.Windows.Forms.Label lbHotkeyTopmostDesc;
+        private System.Windows.Forms.Label lbHotkeyTopmost;
+        private System.Windows.Forms.Button btnSetHotkeyTopmost;
+        private System.Windows.Forms.CheckBox cbHotkeyResizeBiggerEnabled;
+        private System.Windows.Forms.Label lbHotkeyResizeBiggerDesc;
+        private System.Windows.Forms.Label lbHotkeyResizeBigger;
+        private System.Windows.Forms.Button btnSetHotkeyResizeBigger;
+        private System.Windows.Forms.CheckBox cbHotkeyResizeSmallerEnabled;
+        private System.Windows.Forms.Label lbHotkeyResizeSmallerDesc;
+        private System.Windows.Forms.Label lbHotkeyResizeSmaller;
+        private System.Windows.Forms.Button btnSetHotkeyResizeSmaller;
     }
 }
 

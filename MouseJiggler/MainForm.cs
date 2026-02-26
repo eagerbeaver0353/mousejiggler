@@ -37,6 +37,92 @@ public partial class MainForm : Form
 
     #endregion
 
+    #region Window hotkey IDs
+
+    private const int HotkeyIdHideShow = 2;
+    private const int HotkeyIdTopmost = 3;
+    private const int HotkeyIdResizeBigger = 4;
+    private const int HotkeyIdResizeSmaller = 5;
+
+    #endregion
+
+    #region Window actions (P/Invoke)
+
+    private const int SwHide = 0;
+    private const int SwShow = 5;
+    private static readonly IntPtr HwndTopmost = new(-1);
+    private static readonly IntPtr HwndNotopmost = new(-2);
+    private const uint SwpNomove = 0x0002;
+    private const uint SwpNosize = 0x0001;
+    private const int GwlExstyle = -20;
+    private const int WsExTopmost = 0x00000008;
+    private const int ResizeStep = 50;
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
+    private IntPtr _hiddenWindow = IntPtr.Zero;
+
+    private void HotkeyActionHideShow()
+    {
+        if (_hiddenWindow != IntPtr.Zero)
+        {
+            ShowWindow(_hiddenWindow, SwShow);
+            SetWindowPos(_hiddenWindow, IntPtr.Zero, 0, 0, 0, 0, SwpNomove | SwpNosize);
+            _hiddenWindow = IntPtr.Zero;
+        }
+        else
+        {
+            IntPtr hwnd = GetForegroundWindow();
+            if (hwnd != IntPtr.Zero && hwnd != Handle)
+            {
+                ShowWindow(hwnd, SwHide);
+                _hiddenWindow = hwnd;
+            }
+        }
+    }
+
+    private void HotkeyActionToggleTopmost()
+    {
+        IntPtr hwnd = GetForegroundWindow();
+        if (hwnd == IntPtr.Zero) return;
+        bool isTopmost = (GetWindowLong(hwnd, GwlExstyle) & WsExTopmost) != 0;
+        SetWindowPos(hwnd, isTopmost ? HwndNotopmost : HwndTopmost, 0, 0, 0, 0, SwpNomove | SwpNosize);
+    }
+
+    private void HotkeyActionResize(bool bigger)
+    {
+        IntPtr hwnd = GetForegroundWindow();
+        if (hwnd == IntPtr.Zero) return;
+        if (!GetWindowRect(hwnd, out RECT r)) return;
+        int w = r.Right - r.Left;
+        int h = r.Bottom - r.Top;
+        int delta = bigger ? ResizeStep : -ResizeStep;
+        w = Math.Max(100, w + delta);
+        h = Math.Max(80, h + delta);
+        SetWindowPos(hwnd, IntPtr.Zero, r.Left, r.Top, w, h, 0);
+    }
+
+    #endregion
+
     #region Exclude from screen capture
 
     private const uint WdaNone = 0x00000000;
@@ -90,6 +176,12 @@ public partial class MainForm : Form
             tbKeyboardPeriod.Value = tbKeyboardPeriod.Minimum;
         KeyboardInterval = tbKeyboardPeriod.Value;
 
+        cbTrayHotkeyEnabled.Checked = Settings.Default.TrayHotkeyEnabled;
+        cbHotkeyHideEnabled.Checked = Settings.Default.HotkeyHideEnabled;
+        cbHotkeyTopmostEnabled.Checked = Settings.Default.HotkeyTopmostEnabled;
+        cbHotkeyResizeBiggerEnabled.Checked = Settings.Default.HotkeyResizeBiggerEnabled;
+        cbHotkeyResizeSmallerEnabled.Checked = Settings.Default.HotkeyResizeSmallerEnabled;
+
         // Component initial setting
         trayMenu.Items[1].Visible = !cbJiggling.Checked;
         trayMenu.Items[2].Visible = cbJiggling.Checked;
@@ -101,6 +193,7 @@ public partial class MainForm : Form
     {
         if (JiggleOnStartup)
             cbJiggling.Checked = true;
+        RefreshHotkeyLabels();
     }
 
     private void UpdateNotificationAreaText()
@@ -114,7 +207,10 @@ public partial class MainForm : Form
             var kb = SimulateKeyboard ? $", kb every ~{KeyboardInterval} s" : "";
             status = $@"Jiggling mouse every {JigglePeriod} s, {ww} Zen{kb}.";
         }
-        niTray.Text = $@"{status}  Ctrl+Shift+T: show/hide.";
+        var trayHotkey = Settings.Default.TrayHotkeyEnabled
+            ? $"  {FormatHotkey(Settings.Default.TrayHotkeyModifiers, Settings.Default.TrayHotkeyKey)}: show/hide."
+            : "";
+        niTray.Text = $@"{status}{trayHotkey}";
     }
 
     private void cmdAbout_Click(object sender, EventArgs e)
@@ -294,7 +390,7 @@ public partial class MainForm : Form
         base.OnHandleCreated(e);
         if (Handle != IntPtr.Zero)
         {
-            RegisterHotKey(Handle, TrayHotkeyId, ModControl | ModShift, VkT);
+            RegisterAllHotkeys();
             ApplyExcludeFromCapture();
         }
     }
@@ -302,17 +398,182 @@ public partial class MainForm : Form
     protected override void OnHandleDestroyed(EventArgs e)
     {
         if (Handle != IntPtr.Zero)
+        {
             UnregisterHotKey(Handle, TrayHotkeyId);
+            UnregisterHotKey(Handle, HotkeyIdHideShow);
+            UnregisterHotKey(Handle, HotkeyIdTopmost);
+            UnregisterHotKey(Handle, HotkeyIdResizeBigger);
+            UnregisterHotKey(Handle, HotkeyIdResizeSmaller);
+        }
         base.OnHandleDestroyed(e);
+    }
+
+    private void RegisterAllHotkeys()
+    {
+        if (Settings.Default.TrayHotkeyEnabled)
+            RegisterHotKey(Handle, TrayHotkeyId, (uint)Settings.Default.TrayHotkeyModifiers, (uint)Settings.Default.TrayHotkeyKey);
+        if (Settings.Default.HotkeyHideEnabled)
+            RegisterHotKey(Handle, HotkeyIdHideShow, (uint)Settings.Default.HotkeyHideModifiers, (uint)Settings.Default.HotkeyHideKey);
+        if (Settings.Default.HotkeyTopmostEnabled)
+            RegisterHotKey(Handle, HotkeyIdTopmost, (uint)Settings.Default.HotkeyTopmostModifiers, (uint)Settings.Default.HotkeyTopmostKey);
+        if (Settings.Default.HotkeyResizeBiggerEnabled)
+            RegisterHotKey(Handle, HotkeyIdResizeBigger, (uint)Settings.Default.HotkeyResizeBiggerModifiers, (uint)Settings.Default.HotkeyResizeBiggerKey);
+        if (Settings.Default.HotkeyResizeSmallerEnabled)
+            RegisterHotKey(Handle, HotkeyIdResizeSmaller, (uint)Settings.Default.HotkeyResizeSmallerModifiers, (uint)Settings.Default.HotkeyResizeSmallerKey);
+    }
+
+    internal void ReregisterWindowHotkeys()
+    {
+        if (Handle == IntPtr.Zero) return;
+        UnregisterHotKey(Handle, TrayHotkeyId);
+        if (Settings.Default.TrayHotkeyEnabled)
+            RegisterHotKey(Handle, TrayHotkeyId, (uint)Settings.Default.TrayHotkeyModifiers, (uint)Settings.Default.TrayHotkeyKey);
+        UnregisterHotKey(Handle, HotkeyIdHideShow);
+        if (Settings.Default.HotkeyHideEnabled)
+            RegisterHotKey(Handle, HotkeyIdHideShow, (uint)Settings.Default.HotkeyHideModifiers, (uint)Settings.Default.HotkeyHideKey);
+        UnregisterHotKey(Handle, HotkeyIdTopmost);
+        if (Settings.Default.HotkeyTopmostEnabled)
+            RegisterHotKey(Handle, HotkeyIdTopmost, (uint)Settings.Default.HotkeyTopmostModifiers, (uint)Settings.Default.HotkeyTopmostKey);
+        UnregisterHotKey(Handle, HotkeyIdResizeBigger);
+        if (Settings.Default.HotkeyResizeBiggerEnabled)
+            RegisterHotKey(Handle, HotkeyIdResizeBigger, (uint)Settings.Default.HotkeyResizeBiggerModifiers, (uint)Settings.Default.HotkeyResizeBiggerKey);
+        UnregisterHotKey(Handle, HotkeyIdResizeSmaller);
+        if (Settings.Default.HotkeyResizeSmallerEnabled)
+            RegisterHotKey(Handle, HotkeyIdResizeSmaller, (uint)Settings.Default.HotkeyResizeSmallerModifiers, (uint)Settings.Default.HotkeyResizeSmallerKey);
+    }
+
+    private static string FormatHotkey(int modifiers, int key)
+    {
+        var parts = new System.Collections.Generic.List<string>();
+        if ((modifiers & 2) != 0) parts.Add("Ctrl");
+        if ((modifiers & 4) != 0) parts.Add("Shift");
+        if ((modifiers & 1) != 0) parts.Add("Alt");
+        parts.Add(((Keys)key).ToString());
+        return string.Join("+", parts);
+    }
+
+    private void RefreshHotkeyLabels()
+    {
+        if (lbHotkeyTray != null) lbHotkeyTray.Text = FormatHotkey(Settings.Default.TrayHotkeyModifiers, Settings.Default.TrayHotkeyKey);
+        if (lbHotkeyHide != null) lbHotkeyHide.Text = FormatHotkey(Settings.Default.HotkeyHideModifiers, Settings.Default.HotkeyHideKey);
+        if (lbHotkeyTopmost != null) lbHotkeyTopmost.Text = FormatHotkey(Settings.Default.HotkeyTopmostModifiers, Settings.Default.HotkeyTopmostKey);
+        if (lbHotkeyResizeBigger != null) lbHotkeyResizeBigger.Text = FormatHotkey(Settings.Default.HotkeyResizeBiggerModifiers, Settings.Default.HotkeyResizeBiggerKey);
+        if (lbHotkeyResizeSmaller != null) lbHotkeyResizeSmaller.Text = FormatHotkey(Settings.Default.HotkeyResizeSmallerModifiers, Settings.Default.HotkeyResizeSmallerKey);
+    }
+
+    private void BtnSetHotkeyTray_Click(object sender, EventArgs e)
+    {
+        using var f = new HotkeyCaptureForm("Minimize to tray / Show window");
+        if (f.ShowDialog(this) != DialogResult.OK) return;
+        Settings.Default.TrayHotkeyModifiers = (int)f.Modifiers;
+        Settings.Default.TrayHotkeyKey = (int)f.Key;
+        Settings.Default.Save();
+        RefreshHotkeyLabels();
+        ReregisterWindowHotkeys();
+    }
+
+    private void CbTrayHotkeyEnabled_CheckedChanged(object sender, EventArgs e)
+    {
+        Settings.Default.TrayHotkeyEnabled = cbTrayHotkeyEnabled.Checked;
+        Settings.Default.Save();
+        ReregisterWindowHotkeys();
+    }
+
+    private void CbHotkeyHideEnabled_CheckedChanged(object sender, EventArgs e)
+    {
+        Settings.Default.HotkeyHideEnabled = cbHotkeyHideEnabled.Checked;
+        Settings.Default.Save();
+        ReregisterWindowHotkeys();
+    }
+
+    private void CbHotkeyTopmostEnabled_CheckedChanged(object sender, EventArgs e)
+    {
+        Settings.Default.HotkeyTopmostEnabled = cbHotkeyTopmostEnabled.Checked;
+        Settings.Default.Save();
+        ReregisterWindowHotkeys();
+    }
+
+    private void CbHotkeyResizeBiggerEnabled_CheckedChanged(object sender, EventArgs e)
+    {
+        Settings.Default.HotkeyResizeBiggerEnabled = cbHotkeyResizeBiggerEnabled.Checked;
+        Settings.Default.Save();
+        ReregisterWindowHotkeys();
+    }
+
+    private void CbHotkeyResizeSmallerEnabled_CheckedChanged(object sender, EventArgs e)
+    {
+        Settings.Default.HotkeyResizeSmallerEnabled = cbHotkeyResizeSmallerEnabled.Checked;
+        Settings.Default.Save();
+        ReregisterWindowHotkeys();
+    }
+
+    private void BtnSetHotkeyHide_Click(object sender, EventArgs e)
+    {
+        using var f = new HotkeyCaptureForm("Hide / Show window");
+        if (f.ShowDialog(this) != DialogResult.OK) return;
+        Settings.Default.HotkeyHideModifiers = (int)f.Modifiers;
+        Settings.Default.HotkeyHideKey = (int)f.Key;
+        Settings.Default.Save();
+        RefreshHotkeyLabels();
+        ReregisterWindowHotkeys();
+    }
+
+    private void BtnSetHotkeyTopmost_Click(object sender, EventArgs e)
+    {
+        using var f = new HotkeyCaptureForm("Toggle always on top");
+        if (f.ShowDialog(this) != DialogResult.OK) return;
+        Settings.Default.HotkeyTopmostModifiers = (int)f.Modifiers;
+        Settings.Default.HotkeyTopmostKey = (int)f.Key;
+        Settings.Default.Save();
+        RefreshHotkeyLabels();
+        ReregisterWindowHotkeys();
+    }
+
+    private void BtnSetHotkeyResizeBigger_Click(object sender, EventArgs e)
+    {
+        using var f = new HotkeyCaptureForm("Resize window bigger");
+        if (f.ShowDialog(this) != DialogResult.OK) return;
+        Settings.Default.HotkeyResizeBiggerModifiers = (int)f.Modifiers;
+        Settings.Default.HotkeyResizeBiggerKey = (int)f.Key;
+        Settings.Default.Save();
+        RefreshHotkeyLabels();
+        ReregisterWindowHotkeys();
+    }
+
+    private void BtnSetHotkeyResizeSmaller_Click(object sender, EventArgs e)
+    {
+        using var f = new HotkeyCaptureForm("Resize window smaller");
+        if (f.ShowDialog(this) != DialogResult.OK) return;
+        Settings.Default.HotkeyResizeSmallerModifiers = (int)f.Modifiers;
+        Settings.Default.HotkeyResizeSmallerKey = (int)f.Key;
+        Settings.Default.Save();
+        RefreshHotkeyLabels();
+        ReregisterWindowHotkeys();
     }
 
     protected override void WndProc(ref Message m)
     {
-        if (m.Msg == WmHotkey && m.WParam == (IntPtr)TrayHotkeyId)
+        if (m.Msg == WmHotkey)
         {
-            // Defer so the hotkey message is fully processed before we change visibility
-            BeginInvoke(ToggleTrayWithHotkey);
-            return;
+            int id = m.WParam.ToInt32();
+            switch (id)
+            {
+                case TrayHotkeyId:
+                    BeginInvoke(ToggleTrayWithHotkey);
+                    return;
+                case HotkeyIdHideShow:
+                    BeginInvoke(HotkeyActionHideShow);
+                    return;
+                case HotkeyIdTopmost:
+                    BeginInvoke(HotkeyActionToggleTopmost);
+                    return;
+                case HotkeyIdResizeBigger:
+                    BeginInvoke(() => HotkeyActionResize(true));
+                    return;
+                case HotkeyIdResizeSmaller:
+                    BeginInvoke(() => HotkeyActionResize(false));
+                    return;
+            }
         }
         base.WndProc(ref m);
     }
