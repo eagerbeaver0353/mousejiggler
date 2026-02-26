@@ -189,6 +189,12 @@ internal static class Helpers
         return c.ToString();
     }
 
+    /// <summary>Returns true with 50% probability; use to occasionally switch to another window.</summary>
+    internal static bool RollSwitchWindowChance() => Rnd.Next(100) < 50;
+
+    /// <summary>Returns random value in [0, max).</summary>
+    internal static int Next(int max) => Rnd.Next(max);
+
     /// <summary>Key down, hold, key up. Hold duration makes the stroke look less robotic.</summary>
     private static void SendKeyDownUp(ushort wVk, int holdMs)
     {

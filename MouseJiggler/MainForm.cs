@@ -65,6 +65,14 @@ public partial class MainForm : Form
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll")]
     private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
     [DllImport("user32.dll", SetLastError = true)]
@@ -84,6 +92,22 @@ public partial class MainForm : Form
 
     private IntPtr _hiddenWindow = IntPtr.Zero;
     private int _predefinedTextCharIndex;
+    private readonly System.Collections.Generic.List<IntPtr> _otherWindowsList = new();
+
+    private bool EnumWindowsCallback(IntPtr hWnd, IntPtr lParam)
+    {
+        if (hWnd == IntPtr.Zero || hWnd == Handle) return true;
+        if (IsWindowVisible(hWnd))
+            _otherWindowsList.Add(hWnd);
+        return true;
+    }
+
+    private System.Collections.Generic.List<IntPtr> GetOtherVisibleWindows()
+    {
+        _otherWindowsList.Clear();
+        EnumWindows(EnumWindowsCallback, IntPtr.Zero);
+        return _otherWindowsList;
+    }
 
 
     private void HotkeyActionHideShow()
@@ -323,39 +347,55 @@ public partial class MainForm : Form
 
     private void keyboardTimer_Tick(object sender, EventArgs e)
     {
-        // Send to our app so we don't type into other windows: save foreground, focus our sink, send, restore
         IntPtr prevForeground = GetForegroundWindow();
+        bool didSwitchToOther = false;
         try
         {
-            SetForegroundWindow(Handle);
-            Activate();
-            if (txtKeyboardSink != null)
+            string? desc = null;
+            // Occasionally switch to another visible window (low chance, makes activity look more natural)
+            if (Helpers.RollSwitchWindowChance())
             {
-                txtKeyboardSink.Focus();
-                txtKeyboardSink.Clear();
-            }
-            string desc;
-            if (Settings.Default.KeyboardUsePredefinedText && !string.IsNullOrWhiteSpace(Settings.Default.KeyboardPredefinedText))
-            {
-                string text = Settings.Default.KeyboardPredefinedText;
-                int len = text.Length;
-                if (len > 0)
+                var list = GetOtherVisibleWindows();
+                if (list.Count > 0)
                 {
-                    char c = text[_predefinedTextCharIndex % len];
-                    desc = Helpers.SendSinglePredefinedChar(c);
-                    _predefinedTextCharIndex = (_predefinedTextCharIndex + 1) % len;
+                    IntPtr picked = list[Helpers.Next(list.Count)];
+                    SetForegroundWindow(picked);
+                    didSwitchToOther = true;
+                    desc = "Switched window";
+                }
+            }
+            if (!didSwitchToOther)
+            {
+                // Send to our app so we don't type into other windows: focus our sink, send, then restore
+                SetForegroundWindow(Handle);
+                Activate();
+                if (txtKeyboardSink != null)
+                {
+                    txtKeyboardSink.Focus();
+                    txtKeyboardSink.Clear();
+                }
+                if (Settings.Default.KeyboardUsePredefinedText && !string.IsNullOrWhiteSpace(Settings.Default.KeyboardPredefinedText))
+                {
+                    string text = Settings.Default.KeyboardPredefinedText;
+                    int len = text.Length;
+                    if (len > 0)
+                    {
+                        char c = text[_predefinedTextCharIndex % len];
+                        desc = Helpers.SendSinglePredefinedChar(c);
+                        _predefinedTextCharIndex = (_predefinedTextCharIndex + 1) % len;
+                    }
+                    else
+                        desc = Helpers.SendKeyboardActivity();
                 }
                 else
                     desc = Helpers.SendKeyboardActivity();
             }
-            else
-                desc = Helpers.SendKeyboardActivity();
-            if (lbLastKeyboard != null)
+            if (lbLastKeyboard != null && desc != null)
                 lbLastKeyboard.Text = $@"Last: '{desc}' at {DateTime.Now:HH:mm:ss}";
         }
         finally
         {
-            if (prevForeground != IntPtr.Zero && prevForeground != Handle)
+            if (!didSwitchToOther && prevForeground != IntPtr.Zero && prevForeground != Handle)
                 SetForegroundWindow(prevForeground);
         }
         // Reschedule with jitter so interval isn't perfectly regular
