@@ -1,4 +1,4 @@
-﻿#region header
+#region header
 
 // MouseJiggler - MainForm.cs
 // 
@@ -11,6 +11,7 @@
 
 using System;
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ArkaneSystems.MouseJiggler.Properties;
 
@@ -20,6 +21,37 @@ namespace ArkaneSystems.MouseJiggler;
 
 public partial class MainForm : Form
 {
+    #region Tray hotkey
+
+    private const int WmHotkey = 0x0312;
+    private const int TrayHotkeyId = 1;
+    private const uint ModControl = 0x0002;
+    private const uint ModShift = 0x0004;
+    private const uint VkT = 0x54; // 'T'
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+    #endregion
+
+    #region Exclude from screen capture
+
+    private const uint WdaNone = 0x00000000;
+    private const uint WdaExcludeFromCapture = 0x00000011;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowDisplayAffinity(IntPtr hWnd, uint dwAffinity);
+
+    private void ApplyExcludeFromCapture()
+    {
+        if (Handle == IntPtr.Zero) return;
+        SetWindowDisplayAffinity(Handle, ExcludeFromCapture ? WdaExcludeFromCapture : WdaNone);
+    }
+
+    #endregion
     /// <summary>
     ///     Constructor for use by the form designer.
     /// </summary>
@@ -40,14 +72,23 @@ public partial class MainForm : Form
 
         cbMinimize.Checked = minimizeOnStartup;
         cbZen.Checked = zenJiggleEnabled;
+        cbKeyboard.Checked = Settings.Default.SimulateKeyboard;
+        cbExcludeFromCapture.Checked = Settings.Default.ExcludeFromCapture;
+        ExcludeFromCapture = Settings.Default.ExcludeFromCapture;
 
         // Validate jigglePeriod before setting it
         if (jigglePeriod >= tbPeriod.Minimum && jigglePeriod <= tbPeriod.Maximum)
             tbPeriod.Value = jigglePeriod;
         else
-            // Handle invalid jigglePeriod value, e.g., set to default or raise an error
-            tbPeriod.Value = tbPeriod.Minimum; // or any default value within the range
+            tbPeriod.Value = tbPeriod.Minimum;
         JigglePeriod = jigglePeriod;
+
+        int kbPeriod = Settings.Default.KeyboardInterval;
+        if (kbPeriod >= tbKeyboardPeriod.Minimum && kbPeriod <= tbKeyboardPeriod.Maximum)
+            tbKeyboardPeriod.Value = kbPeriod;
+        else
+            tbKeyboardPeriod.Value = tbKeyboardPeriod.Minimum;
+        KeyboardInterval = tbKeyboardPeriod.Value;
 
         // Component initial setting
         trayMenu.Items[1].Visible = !cbJiggling.Checked;
@@ -64,15 +105,16 @@ public partial class MainForm : Form
 
     private void UpdateNotificationAreaText()
     {
+        string status;
         if (!cbJiggling.Checked)
-        {
-            niTray.Text = @"Not jiggling the mouse.";
-        }
+            status = @"Not jiggling the mouse.";
         else
         {
             var ww = ZenJiggleEnabled ? "with" : "without";
-            niTray.Text = $@"Jiggling mouse every {JigglePeriod} s, {ww} Zen.";
+            var kb = SimulateKeyboard ? $", kb every ~{KeyboardInterval} s" : "";
+            status = $@"Jiggling mouse every {JigglePeriod} s, {ww} Zen{kb}.";
         }
+        niTray.Text = $@"{status}  Ctrl+Shift+T: show/hide.";
     }
 
     private void cmdAbout_Click(object sender, EventArgs e)
@@ -114,6 +156,11 @@ public partial class MainForm : Form
         MinimizeOnStartup = cbMinimize.Checked;
     }
 
+    private void cbExcludeFromCapture_CheckedChanged(object sender, EventArgs e)
+    {
+        ExcludeFromCapture = cbExcludeFromCapture.Checked;
+    }
+
     private void cbZen_CheckedChanged(object sender, EventArgs e)
     {
         ZenJiggleEnabled = cbZen.Checked;
@@ -124,15 +171,30 @@ public partial class MainForm : Form
         JigglePeriod = tbPeriod.Value;
     }
 
+    private void nudJigglePeriod_ValueChanged(object sender, EventArgs e)
+    {
+        if (nudJigglePeriod != null)
+            JigglePeriod = (int)nudJigglePeriod.Value;
+    }
+
+    private void nudKeyboardPeriod_ValueChanged(object sender, EventArgs e)
+    {
+        if (nudKeyboardPeriod != null)
+            KeyboardInterval = (int)nudKeyboardPeriod.Value;
+    }
+
     #endregion Property synchronization
 
     #region Do the Jiggle!
 
-    protected bool Zig = true;
-
     private void cbJiggling_CheckedChanged(object sender, EventArgs e)
     {
-        jiggleTimer.Enabled = cbJiggling.Checked;
+        bool running = cbJiggling.Checked;
+        jiggleTimer.Enabled = running;
+        if (running && SimulateKeyboard)
+            StartKeyboardTimer();
+        else
+            keyboardTimer.Enabled = false;
         UpdateTrayMenu();
     }
 
@@ -146,12 +208,44 @@ public partial class MainForm : Form
     {
         if (ZenJiggleEnabled)
             Helpers.Jiggle(0);
-        else if (Zig)
-            Helpers.Jiggle(4);
-        else //zag
-            Helpers.Jiggle(-4);
+        else
+            Helpers.JiggleLifelike();
 
-        Zig = !Zig;
+        // Reschedule with jitter so the next jiggle isn't exactly on the clock
+        int nextSeconds = Helpers.GetJitteredIntervalSeconds(JigglePeriod);
+        jiggleTimer.Interval = Math.Max(1000, nextSeconds * 1000);
+    }
+
+    private void StartKeyboardTimer()
+    {
+        int seconds = Helpers.GetJitteredIntervalSeconds(KeyboardInterval);
+        keyboardTimer.Interval = Math.Max(1000, seconds * 1000);
+        keyboardTimer.Enabled = true;
+    }
+
+    private void keyboardTimer_Tick(object sender, EventArgs e)
+    {
+        Helpers.SendKeyboardActivity();
+        if (lbLastKeyboard != null)
+            lbLastKeyboard.Text = $@"Last key: {DateTime.Now:HH:mm:ss}";
+        // Reschedule with jitter so interval isn't perfectly regular
+        int seconds = Helpers.GetJitteredIntervalSeconds(KeyboardInterval);
+        keyboardTimer.Interval = Math.Max(1000, seconds * 1000);
+    }
+
+    private void cbKeyboard_CheckedChanged(object sender, EventArgs e)
+    {
+        SimulateKeyboard = cbKeyboard.Checked;
+        if (cbJiggling.Checked && SimulateKeyboard)
+            StartKeyboardTimer();
+        else if (!SimulateKeyboard)
+            keyboardTimer.Enabled = false;
+        UpdateNotificationAreaText();
+    }
+
+    private void tbKeyboardPeriod_ValueChanged(object sender, EventArgs e)
+    {
+        KeyboardInterval = tbKeyboardPeriod.Value;
     }
 
     #endregion Do the Jiggle!
@@ -182,9 +276,49 @@ public partial class MainForm : Form
         Visible = true;
         ShowInTaskbar = true;
         niTray.Visible = false;
+        Activate();
+    }
+
+    private void ToggleTrayWithHotkey()
+    {
+        if (Visible)
+            MinimizeToTray();
+        else
+            RestoreFromTray();
     }
 
     #endregion Minimize and restore
+
+    #region Tray hotkey (minimize/restore)
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (Handle != IntPtr.Zero)
+        {
+            RegisterHotKey(Handle, TrayHotkeyId, ModControl | ModShift, VkT);
+            ApplyExcludeFromCapture();
+        }
+    }
+
+    protected override void OnHandleDestroyed(EventArgs e)
+    {
+        if (Handle != IntPtr.Zero)
+            UnregisterHotKey(Handle, TrayHotkeyId);
+        base.OnHandleDestroyed(e);
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == WmHotkey && m.WParam == (IntPtr)TrayHotkeyId)
+        {
+            ToggleTrayWithHotkey();
+            return;
+        }
+        base.WndProc(ref m);
+    }
+
+    #endregion
 
     #region Settings property backing fields
 
@@ -193,6 +327,12 @@ public partial class MainForm : Form
     private bool _minimizeOnStartup;
 
     private bool _zenJiggleEnabled;
+
+    private bool _simulateKeyboard;
+
+    private int _keyboardInterval;
+
+    private bool _excludeFromCapture;
 
     #endregion Settings property backing fields
 
@@ -209,6 +349,20 @@ public partial class MainForm : Form
             Settings.Default.MinimizeOnStartup = value;
             Settings.Default.Save();
             OnPropertyChanged(nameof(MinimizeOnStartup));
+        }
+    }
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool ExcludeFromCapture
+    {
+        get => _excludeFromCapture;
+        set
+        {
+            _excludeFromCapture = value;
+            Settings.Default.ExcludeFromCapture = value;
+            Settings.Default.Save();
+            ApplyExcludeFromCapture();
+            OnPropertyChanged(nameof(ExcludeFromCapture));
         }
     }
 
@@ -233,13 +387,49 @@ public partial class MainForm : Form
         get => _jigglePeriod;
         set
         {
-            _jigglePeriod = value;
-            Settings.Default.JigglePeriod = value;
+            int clamped = Math.Clamp(value, 1, 10800);
+            _jigglePeriod = clamped;
+            Settings.Default.JigglePeriod = clamped;
             Settings.Default.Save();
 
-            jiggleTimer.Interval = value * 1000;
-            lbPeriod.Text = $@"{value} s";
+            jiggleTimer.Interval = clamped * 1000;
+            if (tbPeriod != null)
+                tbPeriod.Value = clamped;
+            if (nudJigglePeriod != null)
+                nudJigglePeriod.Value = clamped;
             OnPropertyChanged(nameof(JigglePeriod));
+        }
+    }
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool SimulateKeyboard
+    {
+        get => _simulateKeyboard;
+        set
+        {
+            _simulateKeyboard = value;
+            Settings.Default.SimulateKeyboard = value;
+            Settings.Default.Save();
+            OnPropertyChanged(nameof(SimulateKeyboard));
+        }
+    }
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int KeyboardInterval
+    {
+        get => _keyboardInterval;
+        set
+        {
+            int clamped = Math.Clamp(value, 15, 300);
+            _keyboardInterval = clamped;
+            Settings.Default.KeyboardInterval = clamped;
+            Settings.Default.Save();
+
+            if (tbKeyboardPeriod != null)
+                tbKeyboardPeriod.Value = clamped;
+            if (nudKeyboardPeriod != null)
+                nudKeyboardPeriod.Value = clamped;
+            OnPropertyChanged(nameof(KeyboardInterval));
         }
     }
 
