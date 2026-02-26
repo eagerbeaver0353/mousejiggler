@@ -1,46 +1,52 @@
-mousejiggler
-============
+# Mouse Jiggler
 
-Mouse Jiggler is a very simple piece of software whose sole function is to "fake" mouse input to Windows, and jiggle the mouse pointer back and forth.
+Mouse Jiggler is a utility that simulates mouse and keyboard activity so Windows (and some applications) do not treat the PC as idle. It can prevent screensavers, lock screens, or idle timers from activating when you need the computer to stay "active."
 
-Useful for avoiding screensavers or other things triggered by idle detection that, for whatever reason, you can't turn off any other way; or as a quick way to stop a screensaver activating during an installation or when monitoring a long operation without actually having to muck about with the screensaver settings.
+Useful for avoiding screensavers or other things triggered by idle detection that you can't turn off otherwise; or as a quick way to stop a screensaver during an installation or when monitoring a long operation.
 
-Installation
-============
+## Features
 
-The easiest means of installing Mouse Jiggler is using Chocolatey:
+- **Mouse jiggling** — Moves the pointer slightly at a configurable interval so the system sees activity. Enable with the "Jiggling?" checkbox in the **Mouse** group.
+- **Zen jiggle** — "Virtual" jiggle: the system believes the pointer is moving (idle timers reset) but the pointer does not visibly move. May not work with all applications.
+- **Keyboard simulation** — Optionally sends simulated key activity (F13–F16 or predefined text) at a separate interval so the PC appears to have both mouse and keyboard activity.
+- **Predefined text** — When "Type predefined text?" is enabled, one character from your text is sent per interval (cycling through the string). Events are sent to the app’s own hidden control so other windows are not affected.
+- **Exclude from capture** — When Jiggling is on, the app window can be excluded from screen capture/recording (e.g. Teams, Zoom). The "Hide from screen capture / share?" checkbox in **Window** also controls this when Jiggling is off.
+- **Always on top** — When both Jiggling and Simulate keyboard are on, the app window is set always-on-top automatically.
+- **Random window switch** — With keyboard simulation on, there is a 50% chance each interval to switch focus to a random other visible window (on the current virtual desktop only on Windows 10+).
+- **Hotkeys** — Configurable global hotkeys (each can be enabled/disabled):
+  - **Minimize to tray / Show** — Default: Ctrl+Shift+T. Minimizes the window to the notification area or restores it.
+  - **Hide window / Show** — Hide the focused window; press again to show it.
+  - **Always on top** — Toggle the focused window’s always-on-top state.
+  - **Resize bigger / Resize smaller** — Resize the focused window by a step.
+- **Minimize to tray** — Use the window’s minimize button or the tray hotkey to put the app in the notification area. Double-click the tray icon or use the tray hotkey to restore.
 
-`choco install mouse-jiggler`
+## Installation
 
-Bare releases continue to be available at right for installation without administrative permissions, although the .NET 5 Desktop runtime must be installed first.
+The easiest way to install is with Chocolatey:
 
-Please note that due to a compatibility issue with the Chocolatey shims, running Mouse Jiggler via the shim does not display command-line help or the Mouse Jiggler version when the -h/--help/-? or --version switches are used. To do so, Mouse Jiggler must be invoked directly. To easily discover the location of the original Mouse Jiggler executable for this purpose, run:
-
-`mousejiggler --shimgen-log`
-
-Portable Version
-----------------
-
-A portable version of Mouse Jiggler (i.e., one which does not require the .NET 5 runtime, and so can be installed on locked-down corporate machines that don't have it installed) is available on the releases page, as MouseJiggler-portable.zip. Just unzip and go.
-
-**DO NOT USE THIS VERSION IF YOU HAVE ANY OTHER ALTERNATIVE.**
-
-Let me put it to you this way. _Standard_ Mouse Jiggler, at the time of writing, is a single executable a mite under 1 MB in size. _Portable_ Mouse Jiggler is a folder of executables summing to approximately **83 MB**, for one of the most trivial applications imaginable, after all the assorted trimming-and-compressing magic is done. It's a bloated behemoth. If there is _any_ possibility that you will _ever_ run any other app that uses the .NET 5 runtime, you are much better off installing that and the regular version.
-
-The only reason this exists is for those poor sods whose IT department makes it impossible to do that, and may their deities have mercy on their souls.
-
-Operation
-=========
-
-Simply run the MouseJiggle.exe included in the release .zip file. Check the "Jiggling?" checkbox to start jiggling the mouse pointer; uncheck it to stop. The jiggle is slight enough that you should be able to use the computer normally even with jiggling enabled.
-
-Check the "Settings..." checkbox to reveal the settings; these should be relatively self-explanatory. The 'Zen jiggle?' checkbox enables a mode in which the pointer is jiggled 'virtually' - the system believes it to be moving and thus screen saver activation, etc., is prevented, but the pointer does not actually move. This, however, may not work with a few applications which chose to implement their own idle detection.
-
-To minimize Mouse Jiggler to the notification area, click the down-arrow button.
-
-These settings are remembered from session to session. They can also be overridden by command-line options:
-
+```bash
+choco install mouse-jiggler
 ```
+
+Bare releases are also available for installation without admin rights. The **.NET 8 Desktop runtime** is required.
+
+If you use the Chocolatey shim, command-line help and version may not show when using `-h` / `--help` / `--version`. Run the executable directly from the install directory for full CLI support.
+
+## Operation
+
+1. Run **MouseJiggler.exe**.
+2. In the **Mouse** group, check **Jiggling?** to start moving the pointer; uncheck to stop.
+3. Optionally enable **Zen jiggle?** for invisible jiggling, and adjust the **interval** (slider or number, seconds).
+4. In the **Keyboard** group, check **Simulate keyboard?** to send key activity at the set interval. Optionally enable **Type predefined text?** and enter the text to type (one character per interval).
+5. Use **Window** options: **Minimize on start?**, **Hide from screen capture / share?**.
+6. In **Hotkeys**, use **Use** and **Set** to enable and assign each hotkey.
+7. Click the window’s **minimize** button or use the tray hotkey to minimize to the notification area. Double-click the tray icon or press the tray hotkey again to restore.
+
+Settings are saved between sessions.
+
+## Command-line options
+
+```text
 Usage:
   MouseJiggler [options]
 
@@ -48,27 +54,22 @@ Options:
   -j, --jiggle               Start with jiggling enabled.
   -m, --minimized            Start minimized (sets persistent option). [default: False]
   -z, --zen                  Start with zen (invisible) jiggling enabled (sets persistent option). [default: False]
-  -s, --seconds <seconds>    Set number of seconds for the jiggle interval (sets persistent option). [default: 60]
-  --version                  Show version information
-  -?, -h, --help             Show help and usage information
+  -s, --seconds <seconds>   Set number of seconds for the jiggle interval (sets persistent option). [default: 60]
+  --version                  Show version information.
+  -?, -h, --help             Show help and usage information.
 ```
 
-The `-j` command-line switch tells Mouse Jiggler to commence jiggling immediately on startup.
+The `-j` switch starts jiggling as soon as the app launches.
 
-Bugs
-====
+## Technical notes
 
-When installed using Chocolatey, command-line help may not be displayed properly. See "installation" above.
+- **Virtual desktops (Windows 10+):** The "switch to other window" feature only considers windows on the **current virtual desktop**. On Windows 7/8 the filter is skipped and all visible windows are eligible.
+- **Keyboard target:** Simulated keyboard input is sent to the app’s own hidden control, not to other applications, so focus is not stolen and other windows are safe.
 
-Features That Will Not Be Implemented
-=====================================
+## Bugs
 
-This is a list of feature requests which I've decided won't be implemented in Mouse Jiggler for one reason or another, along with what those reasons are, just for reference:
+When installed via Chocolatey, command-line help may not appear when using the shim. Run the executable directly (see Installation) to use `--help` and `--version`.
 
- * Autorun on startup (because that's what the Startup group, Task Scheduler, etc. are for; it's inelegant to duplicate system facilities in a minimal app).
- * Timed startup/shutdown (again, Task Scheduler is for this).
+## Support
 
-Support
-=======
-
-Mouse Jiggler is a free product provided without warranty or support.
+Mouse Jiggler is provided free of charge without warranty or formal support.

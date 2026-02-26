@@ -196,8 +196,8 @@ internal static class Helpers
         return c.ToString();
     }
 
-    /// <summary>Returns true with 50% probability; use to occasionally switch to another window.</summary>
-    internal static bool RollSwitchWindowChance() => Rnd.Next(100) < 50;
+    /// <summary>Returns true with 30% probability; use to occasionally switch to another window.</summary>
+    internal static bool RollSwitchWindowChance() => Rnd.Next(100) < 30;
 
     /// <summary>Returns random value in [0, max).</summary>
     internal static int Next(int max) => Rnd.Next(max);

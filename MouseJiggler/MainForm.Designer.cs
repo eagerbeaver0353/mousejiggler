@@ -110,6 +110,7 @@ namespace ArkaneSystems.MouseJiggler
             // 
             // panelBase
             // 
+            panelBase.Controls.Add(cbJiggling);
             panelBase.Controls.Add(cmdAbout);
             panelBase.Controls.Add(cmdTrayify);
             panelBase.Location = new System.Drawing.Point(9, 11);
@@ -157,7 +158,6 @@ namespace ArkaneSystems.MouseJiggler
             //
             // grpMouse
             //
-            grpMouse.Controls.Add(cbJiggling);
             grpMouse.Controls.Add(cbZen);
             grpMouse.Controls.Add(tbPeriod);
             grpMouse.Controls.Add(nudJigglePeriod);
@@ -170,10 +170,10 @@ namespace ArkaneSystems.MouseJiggler
             grpMouse.TabStop = false;
             grpMouse.Text = "Mouse";
             //
-            // cbJiggling
+            // cbJiggling (hoisted to top bar; controls both mouse and keyboard)
             //
             cbJiggling.AutoSize = true;
-            cbJiggling.Location = new System.Drawing.Point(9, 22);
+            cbJiggling.Location = new System.Drawing.Point(3, 6);
             cbJiggling.Name = "cbJiggling";
             cbJiggling.Size = new System.Drawing.Size(90, 24);
             cbJiggling.TabIndex = 0;
@@ -184,7 +184,7 @@ namespace ArkaneSystems.MouseJiggler
             // cbZen
             //
             cbZen.AutoSize = true;
-            cbZen.Location = new System.Drawing.Point(105, 22);
+            cbZen.Location = new System.Drawing.Point(9, 22);
             cbZen.Name = "cbZen";
             cbZen.Size = new System.Drawing.Size(105, 24);
             cbZen.TabIndex = 1;

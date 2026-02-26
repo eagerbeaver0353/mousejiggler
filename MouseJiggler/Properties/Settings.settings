@@ -21,7 +21,11 @@
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="KeyboardPredefinedText" Type="System.String" Scope="User">
-      <Value Profile="(Default)"></Value>
+      <Value Profile="(Default)">Hi there,
+
+We're building a trusted network of engineers who want to work on high-paying US projects remotely.
+We handle client-facing parts like profiles and scheduling calls – you focus on the interviews and if you want, actual engineering work.
+If you're looking to build income and credibility fast, I'd love to chat.</Value>
     </Setting>
     <Setting Name="ExcludeFromCapture" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>

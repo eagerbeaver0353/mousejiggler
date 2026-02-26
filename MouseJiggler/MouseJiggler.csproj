@@ -14,17 +14,19 @@
     <Authors>Alistair J. R. Young, Dimitris Panokostas</Authors>
     <Company>Arkane Systems</Company>
     <Description>
-A utility to continuously jiggle the mouse pointer to prevent screen saver activation.
+A utility to simulate mouse and keyboard activity so the PC does not go idle.
 
-Tick the 'Jiggling?' checkbox to begin jiggling the mouse; untick it to stop. 
-The 'Zen jiggle?' checkbox (under "Settings...") enables a mode in which the pointer is jiggled 'virtually' - the system believes it to be moving and thus screen saver activation, etc., is prevented, but the pointer does not actually move. 
-This may not work for idle detection under all applications.
+Mouse: Check "Jiggling?" to start; use "Zen jiggle?" for invisible jiggling. Set the interval (seconds) with the slider or number box.
 
-Command line options:
--j --jiggle: Start with jiggling enabled
--m --minimized: Start minimized
--z --zen: Start with zen (invisible) jiggling enabled
--s 60 --seconds 60: Set number of seconds for the jiggle interval (1-10800)
+Keyboard: Check "Simulate keyboard?" to send key activity at the set interval. Optionally enable "Type predefined text?" and enter text (one character sent per interval). Keys are sent to the app itself so other windows are unaffected.
+
+Window: When Jiggling is on, the app is excluded from screen capture and (if Simulate keyboard is on) set always-on-top. "Hide from screen capture / share?" applies when Jiggling is off.
+
+Hotkeys: Assign global hotkeys for minimize to tray, hide/show window, always-on-top, and resize. Each can be enabled or disabled with the "Use" checkbox.
+
+Random window switch: With keyboard simulation on, there is a 50% chance each interval to switch to another visible window (current desktop only on Windows 10+).
+
+Command line: -j (jiggle on start), -m (minimize), -z (zen), -s N (interval seconds). Use --help for full list.
     </Description>
     <Copyright>Copyright © Alistair J. R. Young 2007-2025</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
