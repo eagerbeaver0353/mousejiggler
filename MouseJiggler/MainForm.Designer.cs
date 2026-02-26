@@ -175,9 +175,9 @@ namespace ArkaneSystems.MouseJiggler
             cbJiggling.AutoSize = true;
             cbJiggling.Location = new System.Drawing.Point(3, 6);
             cbJiggling.Name = "cbJiggling";
-            cbJiggling.Size = new System.Drawing.Size(90, 24);
+            cbJiggling.Size = new System.Drawing.Size(135, 24);
             cbJiggling.TabIndex = 0;
-            cbJiggling.Text = "Jiggling?";
+            cbJiggling.Text = "Simulate activity?";
             cbJiggling.UseVisualStyleBackColor = true;
             cbJiggling.CheckedChanged += cbJiggling_CheckedChanged;
             //
@@ -589,15 +589,15 @@ namespace ArkaneSystems.MouseJiggler
             // trayMenu
             //
             trayMenu.Items.Add("Open", null, this.niTray_DoubleClick);
-            trayMenu.Items.Add("Start Jiggling", null, this.trayMenu_ClickStartJuggling);
-            trayMenu.Items.Add("Stop Jiggling", null, this.trayMenu_ClickStopJuggling);
+            trayMenu.Items.Add("Start activity", null, this.trayMenu_ClickStartJuggling);
+            trayMenu.Items.Add("Stop activity", null, this.trayMenu_ClickStopJuggling);
             trayMenu.Items.Add("Exit", null, this.trayMenu_ClickExit);
             // 
             // niTray
             // 
             niTray.ContextMenuStrip = this.trayMenu;
             niTray.Icon = (System.Drawing.Icon)resources.GetObject("niTray.Icon");
-            niTray.Text = "Mouse Jiggler";
+            niTray.Text = "Activity Simulator";
             niTray.DoubleClick += niTray_DoubleClick;
             // 
             // MainForm
@@ -615,7 +615,7 @@ namespace ArkaneSystems.MouseJiggler
             MaximizeBox = false;
             MinimizeBox = true;
             Name = "MainForm";
-            Text = "Mouse Jiggler";
+            Text = "Activity Simulator";
             Load += MainForm_Load;
             Shown += MainForm_Shown;
             flpLayout.ResumeLayout(false);

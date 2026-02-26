@@ -35,7 +35,7 @@ public static class Program
         // Attach to the parent process's console so we can display help, version information, and command-line errors.
         PInvoke.AttachConsole(Helpers.AttachParentProcess);
 
-        // Ensure that we are the only instance of the Mouse Jiggler currently running.
+        // Ensure that we are the only instance of the application currently running.
         var instance = new Mutex(false, "single instance: ArkaneSystems.MouseJiggler");
 
         try
@@ -48,7 +48,7 @@ public static class Program
             }
             else
             {
-                Console.WriteLine(@"Mouse Jiggler is already running. Aborting.");
+                Console.WriteLine(@"Activity Simulator is already running. Aborting.");
 
                 return 1;
             }
@@ -85,13 +85,13 @@ public static class Program
         // Create root command.
         var rootCommand = new RootCommand
         {
-            Description = "Virtually jiggles the mouse, making the computer seem not idle.",
+            Description = "Simulates mouse and keyboard activity so the computer does not appear idle.",
             Handler =
                 CommandHandler.Create(new Func<bool, bool, bool, int, int>(RootHandler))
         };
 
         // -j --jiggle
-        Option optJiggling = new(["--jiggle", "-j"], "Start with jiggling enabled.")
+        Option optJiggling = new(["--jiggle", "-j"], "Start with activity simulation enabled.")
         {
             Argument = new Argument<bool>(() => false)
         };

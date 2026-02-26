@@ -287,12 +287,12 @@ public partial class MainForm : Form
     {
         string status;
         if (!cbJiggling.Checked)
-            status = @"Not jiggling the mouse.";
+            status = @"Activity simulation off.";
         else
         {
             var ww = ZenJiggleEnabled ? "with" : "without";
             var kb = SimulateKeyboard ? $", kb every ~{KeyboardInterval} s" : "";
-            status = $@"Jiggling mouse every {JigglePeriod} s, {ww} Zen{kb}.";
+            status = $@"Simulating activity: mouse every {JigglePeriod} s, {ww} Zen{kb}.";
         }
         var trayHotkey = Settings.Default.TrayHotkeyEnabled
             ? $"  {FormatHotkey(Settings.Default.TrayHotkeyModifiers, Settings.Default.TrayHotkeyKey)}: show/hide."

@@ -16,17 +16,17 @@
     <Description>
 A utility to simulate mouse and keyboard activity so the PC does not go idle.
 
-Mouse: Check "Jiggling?" to start; use "Zen jiggle?" for invisible jiggling. Set the interval (seconds) with the slider or number box.
+Check "Simulate activity?" to start mouse (and optionally keyboard) simulation; it controls both. In the Mouse group, use "Zen jiggle?" for invisible jiggling. Set the interval (seconds) with the slider or number box.
 
 Keyboard: Check "Simulate keyboard?" to send key activity at the set interval. Optionally enable "Type predefined text?" and enter text (one character sent per interval). Keys are sent to the app itself so other windows are unaffected.
 
-Window: When Jiggling is on, the app is excluded from screen capture and (if Simulate keyboard is on) set always-on-top. "Hide from screen capture / share?" applies when Jiggling is off.
+Window: When activity simulation is on, the app is excluded from screen capture and (if Simulate keyboard is on) set always-on-top. "Hide from screen capture / share?" applies when simulation is off.
 
 Hotkeys: Assign global hotkeys for minimize to tray, hide/show window, always-on-top, and resize. Each can be enabled or disabled with the "Use" checkbox.
 
-Random window switch: With keyboard simulation on, there is a 50% chance each interval to switch to another visible window (current desktop only on Windows 10+).
+Random window switch: With keyboard simulation on, there is a 30% chance each interval to switch to another visible window (current desktop only on Windows 10+).
 
-Command line: -j (jiggle on start), -m (minimize), -z (zen), -s N (interval seconds). Use --help for full list.
+Command line: -j (start with activity on), -m (minimize), -z (zen), -s N (interval seconds). Use --help for full list.
     </Description>
     <Copyright>Copyright © Alistair J. R. Young 2007-2025</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -38,7 +38,8 @@ Command line: -j (jiggle on start), -m (minimize), -z (zen), -s N (interval seco
     <RepositoryUrl>https://github.com/arkane-systems/mousejiggler</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-    <Title>MouseJiggler</Title>
+    <Title>Activity Simulator</Title>
+    <Product>Activity Simulator</Product>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
