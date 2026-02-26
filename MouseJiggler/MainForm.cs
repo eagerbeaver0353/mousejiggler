@@ -62,6 +62,9 @@ public partial class MainForm : Form
     private static extern IntPtr GetForegroundWindow();
 
     [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
     private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
     [DllImport("user32.dll", SetLastError = true)]
@@ -80,6 +83,8 @@ public partial class MainForm : Form
     }
 
     private IntPtr _hiddenWindow = IntPtr.Zero;
+    private int _predefinedTextCharIndex;
+
 
     private void HotkeyActionHideShow()
     {
@@ -159,6 +164,8 @@ public partial class MainForm : Form
         cbMinimize.Checked = minimizeOnStartup;
         cbZen.Checked = zenJiggleEnabled;
         cbKeyboard.Checked = Settings.Default.SimulateKeyboard;
+        cbKeyboardPredefinedText.Checked = Settings.Default.KeyboardUsePredefinedText;
+        txtKeyboardPredefinedText.Text = Settings.Default.KeyboardPredefinedText ?? "";
         cbExcludeFromCapture.Checked = Settings.Default.ExcludeFromCapture;
         ExcludeFromCapture = Settings.Default.ExcludeFromCapture;
 
@@ -316,9 +323,41 @@ public partial class MainForm : Form
 
     private void keyboardTimer_Tick(object sender, EventArgs e)
     {
-        Helpers.SendKeyboardActivity();
-        if (lbLastKeyboard != null)
-            lbLastKeyboard.Text = $@"Last key: {DateTime.Now:HH:mm:ss}";
+        // Send to our app so we don't type into other windows: save foreground, focus our sink, send, restore
+        IntPtr prevForeground = GetForegroundWindow();
+        try
+        {
+            SetForegroundWindow(Handle);
+            Activate();
+            if (txtKeyboardSink != null)
+            {
+                txtKeyboardSink.Focus();
+                txtKeyboardSink.Clear();
+            }
+            string desc;
+            if (Settings.Default.KeyboardUsePredefinedText && !string.IsNullOrWhiteSpace(Settings.Default.KeyboardPredefinedText))
+            {
+                string text = Settings.Default.KeyboardPredefinedText;
+                int len = text.Length;
+                if (len > 0)
+                {
+                    char c = text[_predefinedTextCharIndex % len];
+                    desc = Helpers.SendSinglePredefinedChar(c);
+                    _predefinedTextCharIndex = (_predefinedTextCharIndex + 1) % len;
+                }
+                else
+                    desc = Helpers.SendKeyboardActivity();
+            }
+            else
+                desc = Helpers.SendKeyboardActivity();
+            if (lbLastKeyboard != null)
+                lbLastKeyboard.Text = $@"Last: '{desc}' at {DateTime.Now:HH:mm:ss}";
+        }
+        finally
+        {
+            if (prevForeground != IntPtr.Zero && prevForeground != Handle)
+                SetForegroundWindow(prevForeground);
+        }
         // Reschedule with jitter so interval isn't perfectly regular
         int seconds = Helpers.GetJitteredIntervalSeconds(KeyboardInterval);
         keyboardTimer.Interval = Math.Max(1000, seconds * 1000);
@@ -337,6 +376,19 @@ public partial class MainForm : Form
     private void tbKeyboardPeriod_ValueChanged(object sender, EventArgs e)
     {
         KeyboardInterval = tbKeyboardPeriod.Value;
+    }
+
+    private void CbKeyboardPredefinedText_CheckedChanged(object sender, EventArgs e)
+    {
+        Settings.Default.KeyboardUsePredefinedText = cbKeyboardPredefinedText.Checked;
+        Settings.Default.Save();
+    }
+
+    private void TxtKeyboardPredefinedText_TextChanged(object sender, EventArgs e)
+    {
+        Settings.Default.KeyboardPredefinedText = txtKeyboardPredefinedText.Text ?? "";
+        Settings.Default.Save();
+        _predefinedTextCharIndex = 0;
     }
 
     #endregion Do the Jiggle!
@@ -680,7 +732,7 @@ public partial class MainForm : Form
         get => _keyboardInterval;
         set
         {
-            int clamped = Math.Clamp(value, 15, 300);
+            int clamped = Math.Clamp(value, 3, 300);
             _keyboardInterval = clamped;
             Settings.Default.KeyboardInterval = clamped;
             Settings.Default.Save();

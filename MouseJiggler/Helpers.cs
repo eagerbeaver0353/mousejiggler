@@ -111,13 +111,18 @@ internal static class Helpers
     /// <summary>Virtual key codes for F13–F16 (rarely used, safe to simulate).</summary>
     private static readonly ushort[] SafeVirtualKeys = { 0x7C, 0x7D, 0x7E, 0x7F }; // VK_F13–VK_F16
 
+    private static readonly string[] SafeKeyNames = { "F13", "F14", "F15", "F16" };
+
     /// <summary>
     /// Sends one key down then key up with a random hold duration to look less synthetic.
     /// Uses a random key from a safe set and optional second stroke for variation.
+    /// Returns a short description of the key(s) sent (e.g. "F14").
     /// </summary>
-    internal static void SendKeyboardActivity()
+    internal static string SendKeyboardActivity()
     {
-        ushort vk = SafeVirtualKeys[Rnd.Next(SafeVirtualKeys.Length)];
+        int idx = Rnd.Next(SafeVirtualKeys.Length);
+        ushort vk = SafeVirtualKeys[idx];
+        string keyName = SafeKeyNames[idx];
         int holdMs = 40 + Rnd.Next(81); // 40–120 ms
         SendKeyDownUp(vk, holdMs);
 
@@ -125,10 +130,63 @@ internal static class Helpers
         if (Rnd.Next(100) < 10)
         {
             Thread.Sleep(100 + Rnd.Next(151));
-            vk = SafeVirtualKeys[Rnd.Next(SafeVirtualKeys.Length)];
+            idx = Rnd.Next(SafeVirtualKeys.Length);
+            vk = SafeVirtualKeys[idx];
+            keyName += "+" + SafeKeyNames[idx];
             holdMs = 30 + Rnd.Next(71);
             SendKeyDownUp(vk, holdMs);
         }
+        return keyName;
+    }
+
+    private const uint KEYEVENTF_UNICODE = 0x0004;
+    private const uint KEYEVENTF_KEYUP = 0x0002;
+
+    /// <summary>
+    /// Sends a single character as one keyboard stroke (key down + key up) to the foreground window.
+    /// Returns a short description for the label (the character, or e.g. "Enter" for \r/\n).
+    /// </summary>
+    internal static string SendSinglePredefinedChar(char c)
+    {
+        var size = Marshal.SizeOf<INPUT>();
+        var keyDown = new INPUT
+        {
+            type = INPUT_TYPE.INPUT_KEYBOARD,
+            Anonymous = new INPUT._Anonymous_e__Union
+            {
+                ki = new KEYBDINPUT
+                {
+                    wVk = 0,
+                    wScan = (ushort)c,
+                    dwFlags = (KEYBD_EVENT_FLAGS)KEYEVENTF_UNICODE,
+                    time = 0,
+                    dwExtraInfo = 0
+                }
+            }
+        };
+        var keyUp = new INPUT
+        {
+            type = INPUT_TYPE.INPUT_KEYBOARD,
+            Anonymous = new INPUT._Anonymous_e__Union
+            {
+                ki = new KEYBDINPUT
+                {
+                    wVk = 0,
+                    wScan = (ushort)c,
+                    dwFlags = (KEYBD_EVENT_FLAGS)(KEYEVENTF_UNICODE | KEYEVENTF_KEYUP),
+                    time = 0,
+                    dwExtraInfo = 0
+                }
+            }
+        };
+
+        _ = PInvoke.SendInput(new ReadOnlySpan<INPUT>(in keyDown), size);
+        Thread.Sleep(25 + Rnd.Next(76)); // 25–100 ms hold
+        _ = PInvoke.SendInput(new ReadOnlySpan<INPUT>(in keyUp), size);
+
+        if (c == '\r' || c == '\n') return "↵";
+        if (char.IsControl(c)) return $"U+{(ushort)c:X2}";
+        return c.ToString();
     }
 
     /// <summary>Key down, hold, key up. Hold duration makes the stroke look less robotic.</summary>

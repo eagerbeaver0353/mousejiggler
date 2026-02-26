@@ -68,6 +68,9 @@ namespace ArkaneSystems.MouseJiggler
             lbKeyboardPeriod = new System.Windows.Forms.Label();
             tbKeyboardPeriod = new System.Windows.Forms.TrackBar();
             cbKeyboard = new System.Windows.Forms.CheckBox();
+            cbKeyboardPredefinedText = new System.Windows.Forms.CheckBox();
+            txtKeyboardPredefinedText = new System.Windows.Forms.TextBox();
+            txtKeyboardSink = new System.Windows.Forms.TextBox();
             nudJigglePeriod = new System.Windows.Forms.NumericUpDown();
             lbPeriod = new System.Windows.Forms.Label();
             tbPeriod = new System.Windows.Forms.TrackBar();
@@ -102,7 +105,7 @@ namespace ArkaneSystems.MouseJiggler
             flpLayout.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             flpLayout.Name = "flpLayout";
             flpLayout.Padding = new System.Windows.Forms.Padding(6, 7, 6, 7);
-            flpLayout.Size = new System.Drawing.Size(417, 213);
+            flpLayout.Size = new System.Drawing.Size(417, 323);
             flpLayout.TabIndex = 2;
             // 
             // panelBase
@@ -148,7 +151,7 @@ namespace ArkaneSystems.MouseJiggler
             panelSettings.Location = new System.Drawing.Point(9, 56);
             panelSettings.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             panelSettings.Name = "panelSettings";
-            panelSettings.Size = new System.Drawing.Size(408, 445);
+            panelSettings.Size = new System.Drawing.Size(408, 555);
             panelSettings.TabIndex = 2;
             panelSettings.Visible = true;
             //
@@ -224,14 +227,16 @@ namespace ArkaneSystems.MouseJiggler
             // grpKeyboard
             //
             grpKeyboard.Controls.Add(cbKeyboard);
+            grpKeyboard.Controls.Add(cbKeyboardPredefinedText);
             grpKeyboard.Controls.Add(tbKeyboardPeriod);
             grpKeyboard.Controls.Add(nudKeyboardPeriod);
             grpKeyboard.Controls.Add(lbKeyboardPeriod);
+            grpKeyboard.Controls.Add(txtKeyboardPredefinedText);
             grpKeyboard.Controls.Add(lbLastKeyboard);
             grpKeyboard.Location = new System.Drawing.Point(0, 106);
             grpKeyboard.Name = "grpKeyboard";
             grpKeyboard.Padding = new System.Windows.Forms.Padding(6, 4, 6, 4);
-            grpKeyboard.Size = new System.Drawing.Size(400, 118);
+            grpKeyboard.Size = new System.Drawing.Size(400, 228);
             grpKeyboard.TabIndex = 1;
             grpKeyboard.TabStop = false;
             grpKeyboard.Text = "Keyboard";
@@ -247,52 +252,82 @@ namespace ArkaneSystems.MouseJiggler
             cbKeyboard.UseVisualStyleBackColor = true;
             cbKeyboard.CheckedChanged += cbKeyboard_CheckedChanged;
             //
+            // cbKeyboardPredefinedText
+            //
+            cbKeyboardPredefinedText.AutoSize = true;
+            cbKeyboardPredefinedText.Location = new System.Drawing.Point(9, 46);
+            cbKeyboardPredefinedText.Name = "cbKeyboardPredefinedText";
+            cbKeyboardPredefinedText.Size = new System.Drawing.Size(165, 24);
+            cbKeyboardPredefinedText.TabIndex = 1;
+            cbKeyboardPredefinedText.Text = "Type predefined text?";
+            cbKeyboardPredefinedText.UseVisualStyleBackColor = true;
+            cbKeyboardPredefinedText.CheckedChanged += CbKeyboardPredefinedText_CheckedChanged;
+            //
             // tbKeyboardPeriod
             //
-            tbKeyboardPeriod.Location = new System.Drawing.Point(9, 52);
+            tbKeyboardPeriod.Location = new System.Drawing.Point(9, 74);
             tbKeyboardPeriod.Maximum = 300;
-            tbKeyboardPeriod.Minimum = 15;
+            tbKeyboardPeriod.Minimum = 3;
             tbKeyboardPeriod.Name = "tbKeyboardPeriod";
             tbKeyboardPeriod.Size = new System.Drawing.Size(300, 56);
-            tbKeyboardPeriod.TabIndex = 1;
+            tbKeyboardPeriod.TabIndex = 2;
             tbKeyboardPeriod.TickFrequency = 15;
             tbKeyboardPeriod.Value = 45;
             tbKeyboardPeriod.ValueChanged += tbKeyboardPeriod_ValueChanged;
             //
             // nudKeyboardPeriod
             //
-            nudKeyboardPeriod.Location = new System.Drawing.Point(318, 54);
+            nudKeyboardPeriod.Location = new System.Drawing.Point(318, 76);
             nudKeyboardPeriod.Maximum = 300;
-            nudKeyboardPeriod.Minimum = 15;
+            nudKeyboardPeriod.Minimum = 3;
             nudKeyboardPeriod.Name = "nudKeyboardPeriod";
             nudKeyboardPeriod.Size = new System.Drawing.Size(60, 27);
-            nudKeyboardPeriod.TabIndex = 2;
+            nudKeyboardPeriod.TabIndex = 3;
             nudKeyboardPeriod.Value = 45;
             nudKeyboardPeriod.ValueChanged += nudKeyboardPeriod_ValueChanged;
             //
             // lbKeyboardPeriod
             //
             lbKeyboardPeriod.AutoSize = true;
-            lbKeyboardPeriod.Location = new System.Drawing.Point(382, 57);
+            lbKeyboardPeriod.Location = new System.Drawing.Point(382, 79);
             lbKeyboardPeriod.Name = "lbKeyboardPeriod";
             lbKeyboardPeriod.Size = new System.Drawing.Size(18, 20);
-            lbKeyboardPeriod.TabIndex = 3;
+            lbKeyboardPeriod.TabIndex = 6;
             lbKeyboardPeriod.Text = "s";
+            //
+            // txtKeyboardPredefinedText
+            //
+            txtKeyboardPredefinedText.Location = new System.Drawing.Point(9, 134);
+            txtKeyboardPredefinedText.Multiline = true;
+            txtKeyboardPredefinedText.Name = "txtKeyboardPredefinedText";
+            txtKeyboardPredefinedText.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            txtKeyboardPredefinedText.Size = new System.Drawing.Size(382, 56);
+            txtKeyboardPredefinedText.TabIndex = 4;
+            txtKeyboardPredefinedText.TextChanged += TxtKeyboardPredefinedText_TextChanged;
             //
             // lbLastKeyboard
             //
             lbLastKeyboard.AutoSize = true;
-            lbLastKeyboard.Location = new System.Drawing.Point(9, 88);
+            lbLastKeyboard.Location = new System.Drawing.Point(9, 196);
             lbLastKeyboard.Name = "lbLastKeyboard";
-            lbLastKeyboard.Size = new System.Drawing.Size(85, 20);
-            lbLastKeyboard.TabIndex = 4;
-            lbLastKeyboard.Text = "Last key: --";
+            lbLastKeyboard.Size = new System.Drawing.Size(200, 20);
+            lbLastKeyboard.TabIndex = 5;
+            lbLastKeyboard.Text = "Last: -- at --:--:--";
+            //
+            // txtKeyboardSink (hidden; receives simulated key events so they don't go to other windows)
+            //
+            txtKeyboardSink.Location = new System.Drawing.Point(-200, -200);
+            txtKeyboardSink.Name = "txtKeyboardSink";
+            txtKeyboardSink.Size = new System.Drawing.Size(1, 1);
+            txtKeyboardSink.TabIndex = 0;
+            txtKeyboardSink.TabStop = true;
+            txtKeyboardSink.Visible = false;
             //
             // grpWindow
             //
             grpWindow.Controls.Add(cbMinimize);
             grpWindow.Controls.Add(cbExcludeFromCapture);
-            grpWindow.Location = new System.Drawing.Point(0, 230);
+            grpWindow.Location = new System.Drawing.Point(0, 340);
             grpWindow.Name = "grpWindow";
             grpWindow.Padding = new System.Windows.Forms.Padding(6, 4, 6, 4);
             grpWindow.Size = new System.Drawing.Size(400, 73);
@@ -322,7 +357,7 @@ namespace ArkaneSystems.MouseJiggler
             grpHotkeys.Controls.Add(lbHotkeyResizeSmallerDesc);
             grpHotkeys.Controls.Add(lbHotkeyResizeSmaller);
             grpHotkeys.Controls.Add(btnSetHotkeyResizeSmaller);
-            grpHotkeys.Location = new System.Drawing.Point(0, 309);
+            grpHotkeys.Location = new System.Drawing.Point(0, 419);
             grpHotkeys.Name = "grpHotkeys";
             grpHotkeys.Padding = new System.Windows.Forms.Padding(6, 4, 6, 4);
             grpHotkeys.Size = new System.Drawing.Size(400, 160);
@@ -571,7 +606,8 @@ namespace ArkaneSystems.MouseJiggler
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             AutoSize = true;
             AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            ClientSize = new System.Drawing.Size(417, 213);
+            ClientSize = new System.Drawing.Size(417, 323);
+            Controls.Add(txtKeyboardSink);
             Controls.Add(flpLayout);
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
@@ -615,6 +651,9 @@ namespace ArkaneSystems.MouseJiggler
         private System.Windows.Forms.ContextMenuStrip trayMenu;
         private System.Windows.Forms.Timer keyboardTimer;
         private System.Windows.Forms.CheckBox cbKeyboard;
+        private System.Windows.Forms.CheckBox cbKeyboardPredefinedText;
+        private System.Windows.Forms.TextBox txtKeyboardPredefinedText;
+        private System.Windows.Forms.TextBox txtKeyboardSink;
         private System.Windows.Forms.TrackBar tbKeyboardPeriod;
         private System.Windows.Forms.NumericUpDown nudKeyboardPeriod;
         private System.Windows.Forms.Label lbKeyboardPeriod;

@@ -86,6 +86,30 @@ namespace ArkaneSystems.MouseJiggler.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool KeyboardUsePredefinedText {
+            get {
+                return ((bool)(this["KeyboardUsePredefinedText"]));
+            }
+            set {
+                this["KeyboardUsePredefinedText"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string KeyboardPredefinedText {
+            get {
+                return ((string)(this["KeyboardPredefinedText"]));
+            }
+            set {
+                this["KeyboardPredefinedText"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
         public bool ExcludeFromCapture {
             get {
                 return ((bool)(this["ExcludeFromCapture"]));
