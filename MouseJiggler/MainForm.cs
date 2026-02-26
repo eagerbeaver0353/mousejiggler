@@ -264,9 +264,11 @@ public partial class MainForm : Form
 
     private void MinimizeToTray()
     {
-        Visible = false;
+        // Minimize first so the window leaves the taskbar/foreground, then hide fully
+        WindowState = FormWindowState.Minimized;
         ShowInTaskbar = false;
         niTray.Visible = true;
+        Visible = false;
 
         UpdateNotificationAreaText();
     }
@@ -276,6 +278,7 @@ public partial class MainForm : Form
         Visible = true;
         ShowInTaskbar = true;
         niTray.Visible = false;
+        WindowState = FormWindowState.Normal;
         Activate();
     }
 
@@ -312,7 +315,8 @@ public partial class MainForm : Form
     {
         if (m.Msg == WmHotkey && m.WParam == (IntPtr)TrayHotkeyId)
         {
-            ToggleTrayWithHotkey();
+            // Defer so the hotkey message is fully processed before we change visibility
+            BeginInvoke(ToggleTrayWithHotkey);
             return;
         }
         base.WndProc(ref m);
