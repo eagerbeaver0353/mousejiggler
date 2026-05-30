@@ -9,7 +9,8 @@
     <ApplicationIcon>Mouse (ISO).ico</ApplicationIcon>
     <Version>2.1.0</Version>
     <PublishSingleFile>true</PublishSingleFile>
-    <SelfContained>false</SelfContained>
+    <SelfContained>true</SelfContained>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <Authors>Alistair J. R. Young, Dimitris Panokostas</Authors>
     <Company>Arkane Systems</Company>
